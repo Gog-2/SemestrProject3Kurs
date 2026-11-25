@@ -1,0 +1,3 @@
+﻿Build path: /home/gog2/Документы/BUILDS/Semestrovi0.8
+Build number: 0
+PluginYG version: 2.0092

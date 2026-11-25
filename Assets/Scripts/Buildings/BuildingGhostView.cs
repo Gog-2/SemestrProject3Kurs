@@ -45,7 +45,9 @@ namespace Game.Buildings
             }
 
             _spriteRenderer.color = _validColor;
-            transform.localScale = new Vector3(data.Size.x, data.Size.y, 1f);
+            _spriteRenderer.drawMode = SpriteDrawMode.Tiled;
+            _spriteRenderer.size = new Vector2(data.Size.x, data.Size.y);
+            transform.localScale = Vector3.one;
 
             gameObject.SetActive(true);
         }
