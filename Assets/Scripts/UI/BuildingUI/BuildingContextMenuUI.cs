@@ -3,8 +3,10 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
+using DG.Tweening;
 using Alchemy.Inspector;
 using Game.Buildings;
+using Game.UI.Tutorial;
 
 namespace Game.UI.BuildingUI
 {
@@ -36,10 +38,20 @@ namespace Game.UI.BuildingUI
         [SerializeField] private TMP_Text _upgradeButtonText;
 
         [Title("Screen Positioning")]
-        [SerializeField] private Vector2 _screenOffset = new(0, 80);
+        [SerializeField] private Vector2 _screenOffset = new(16f, 0f);
+
+        [Title("Expand Animation")]
+        [SerializeField] private float _expandDuration = 0.22f;
+        [SerializeField] private float _collapseDuration = 0.12f;
+        [SerializeField] private float _slideOffsetX = 18f;
+        [SerializeField] private Vector3 _collapsedScale = new(0.22f, 0.86f, 1f);
 
         private Camera _mainCamera;
         private Building _currentBuilding;
+        private Sequence _visibilitySequence;
+        private float _currentSlideOffsetX;
+        private int _sideSign = 1;
+        private bool _isShowing;
 
         public void InitializeReferences(
             GameObject panelRoot,
@@ -88,6 +100,12 @@ namespace Game.UI.BuildingUI
 
         private void BindButtons()
         {
+            if (_menuRect != null)
+            {
+                var panelTarget = _menuRect.GetComponent<TutorialTarget>() ?? _menuRect.gameObject.AddComponent<TutorialTarget>();
+                panelTarget.SetTargetId(TutorialTargetId.ContextMenu_Panel);
+            }
+
             if (_destroyButton != null)
             {
                 _destroyButton.onClick.RemoveListener(OnDestroyClicked);
@@ -97,18 +115,27 @@ namespace Game.UI.BuildingUI
                 if (relay == null) relay = _destroyButton.gameObject.AddComponent<PointerHoverRelay>();
                 relay.Entered = OnDestroyHoverEnter;
                 relay.Exited = OnDestroyHoverExit;
+
+                var t = _destroyButton.GetComponent<TutorialTarget>() ?? _destroyButton.gameObject.AddComponent<TutorialTarget>();
+                t.SetTargetId(TutorialTargetId.ContextMenu_SellBtn);
             }
 
             if (_moveButton != null)
             {
                 _moveButton.onClick.RemoveListener(OnMoveClicked);
                 _moveButton.onClick.AddListener(OnMoveClicked);
+
+                var t = _moveButton.GetComponent<TutorialTarget>() ?? _moveButton.gameObject.AddComponent<TutorialTarget>();
+                t.SetTargetId(TutorialTargetId.ContextMenu_MoveBtn);
             }
 
             if (_upgradeButton != null)
             {
                 _upgradeButton.onClick.RemoveListener(OnUpgradeClicked);
                 _upgradeButton.onClick.AddListener(OnUpgradeClicked);
+
+                var t = _upgradeButton.GetComponent<TutorialTarget>() ?? _upgradeButton.gameObject.AddComponent<TutorialTarget>();
+                t.SetTargetId(TutorialTargetId.ContextMenu_UpgradeBtn);
             }
         }
 
@@ -135,13 +162,15 @@ namespace Game.UI.BuildingUI
             {
                 BuildingManager.Instance.SelectedBuildingChanged -= OnBuildingSelected;
             }
+            _visibilitySequence?.Kill();
+            _isShowing = false;
             WalletUI.Instance?.HideSellPreview();
         }
 
         private void LateUpdate()
         {
             if (_currentBuilding == null) return;
-            if (_canvasGroup.alpha <= 0.01f) return;
+            if (_canvasGroup.alpha <= 0.01f && !_isShowing) return;
             if (_panelRoot != null && !_panelRoot.activeSelf) return;
 
             UpdateScreenPosition();
@@ -154,15 +183,49 @@ namespace Game.UI.BuildingUI
             if (_mainCamera == null) _mainCamera = Camera.main;
             if (_mainCamera == null) return;
 
-            Vector3 screenPos = _mainCamera.WorldToScreenPoint(_currentBuilding.transform.position);
-            screenPos += (Vector3)_screenOffset;
+            float halfExtentX = GetBuildingHalfWidthWorld(_currentBuilding);
+            Vector3 centerWorld = _currentBuilding.transform.position;
+            Vector3 rightEdgeScreen = _mainCamera.WorldToScreenPoint(centerWorld + new Vector3(halfExtentX, 0f, 0f));
+            Vector3 leftEdgeScreen = _mainCamera.WorldToScreenPoint(centerWorld - new Vector3(halfExtentX, 0f, 0f));
 
-            float halfWidth = _menuRect.sizeDelta.x * 0.5f;
-            float halfHeight = _menuRect.sizeDelta.y * 0.5f;
-            screenPos.x = Mathf.Clamp(screenPos.x, halfWidth + 10f, Screen.width - halfWidth - 10f);
-            screenPos.y = Mathf.Clamp(screenPos.y, halfHeight + 10f, Screen.height - halfHeight - 10f);
+            float menuWidth = _menuRect.rect.width > 1f ? _menuRect.rect.width : _menuRect.sizeDelta.x;
+            float menuHeight = _menuRect.rect.height > 1f ? _menuRect.rect.height : _menuRect.sizeDelta.y;
+            float gap = Mathf.Abs(_screenOffset.x) > 0.1f ? Mathf.Abs(_screenOffset.x) : 14f;
 
-            _menuRect.position = screenPos;
+            bool fitsRight = (rightEdgeScreen.x + gap + menuWidth) <= (Screen.width - 12f);
+            _sideSign = fitsRight ? 1 : -1;
+
+            _menuRect.pivot = fitsRight ? new Vector2(0f, 0.5f) : new Vector2(1f, 0.5f);
+
+            float anchorX = fitsRight
+                ? rightEdgeScreen.x + gap + _currentSlideOffsetX
+                : leftEdgeScreen.x - gap - _currentSlideOffsetX;
+            float anchorY = rightEdgeScreen.y + _screenOffset.y;
+
+            float minY = menuHeight * 0.5f + 12f;
+            float maxY = Screen.height - menuHeight * 0.5f - 12f;
+            anchorY = Mathf.Clamp(anchorY, minY, Mathf.Max(minY, maxY));
+
+            if (fitsRight)
+            {
+                anchorX = Mathf.Clamp(anchorX, 12f, Screen.width - menuWidth - 12f);
+            }
+            else
+            {
+                anchorX = Mathf.Clamp(anchorX, menuWidth + 12f, Screen.width - 12f);
+            }
+
+            _menuRect.position = new Vector3(anchorX, anchorY, 0f);
+        }
+
+        private static float GetBuildingHalfWidthWorld(Building building)
+        {
+            var sr = building.GetComponentInChildren<SpriteRenderer>();
+            if (sr != null && sr.sprite != null && sr.bounds.extents.x > 0.1f)
+            {
+                return sr.bounds.extents.x;
+            }
+            return Mathf.Max(0.5f, building.Size.x * 0.5f);
         }
 
         public void OnBuildingSelected(Building building)
@@ -186,25 +249,85 @@ namespace Game.UI.BuildingUI
                 _panelRoot.SetActive(true);
             }
 
-            _canvasGroup.alpha = 1f;
+            _visibilitySequence?.Kill();
+            _isShowing = true;
+
             _canvasGroup.interactable = true;
             _canvasGroup.blocksRaycasts = true;
 
+            // Start collapsed at the building's edge, then unfold outward smoothly
+            _canvasGroup.alpha = 0f;
+            _currentSlideOffsetX = -_slideOffsetX;
+            if (_menuRect != null)
+            {
+                _menuRect.localScale = _collapsedScale;
+            }
+
             UpdateScreenPosition();
+
+            _visibilitySequence = DOTween.Sequence()
+                .SetUpdate(true)
+                .SetLink(gameObject);
+
+            _visibilitySequence.Join(_canvasGroup.DOFade(1f, _expandDuration * 0.75f).SetEase(Ease.OutQuad));
+            if (_menuRect != null)
+            {
+                _visibilitySequence.Join(_menuRect.DOScale(Vector3.one, _expandDuration).SetEase(Ease.OutBack));
+            }
+            _visibilitySequence.Join(DOTween.To(
+                () => _currentSlideOffsetX,
+                x =>
+                {
+                    _currentSlideOffsetX = x;
+                    UpdateScreenPosition();
+                },
+                0f,
+                _expandDuration).SetEase(Ease.OutCubic));
         }
 
         public void Hide()
         {
             WalletUI.Instance?.HideSellPreview();
 
-            _canvasGroup.alpha = 0f;
+            _visibilitySequence?.Kill();
+            _isShowing = false;
+
             _canvasGroup.interactable = false;
             _canvasGroup.blocksRaycasts = false;
 
-            if (_panelRoot != null && _panelRoot != gameObject)
+            if (!gameObject.activeInHierarchy || (_panelRoot != null && !_panelRoot.activeSelf))
             {
-                _panelRoot.SetActive(false);
+                _canvasGroup.alpha = 0f;
+                if (_panelRoot != null && _panelRoot != gameObject) _panelRoot.SetActive(false);
+                return;
             }
+
+            _visibilitySequence = DOTween.Sequence()
+                .SetUpdate(true)
+                .SetLink(gameObject);
+
+            _visibilitySequence.Join(_canvasGroup.DOFade(0f, _collapseDuration).SetEase(Ease.InQuad));
+            if (_menuRect != null)
+            {
+                _visibilitySequence.Join(_menuRect.DOScale(_collapsedScale, _collapseDuration).SetEase(Ease.InBack));
+            }
+            _visibilitySequence.Join(DOTween.To(
+                () => _currentSlideOffsetX,
+                x =>
+                {
+                    _currentSlideOffsetX = x;
+                    UpdateScreenPosition();
+                },
+                -_slideOffsetX * 0.6f,
+                _collapseDuration).SetEase(Ease.InQuad));
+
+            _visibilitySequence.OnComplete(() =>
+            {
+                if (_panelRoot != null && _panelRoot != gameObject)
+                {
+                    _panelRoot.SetActive(false);
+                }
+            });
         }
 
         private void RefreshInfo()

@@ -38,6 +38,7 @@ namespace Game.UI.Shop
 
         [Title("Bottom Section: 2 Minor Bonuses")]
         [SerializeField] private OfferCardWidgets[] _bonusOfferCards = new OfferCardWidgets[2];
+        [SerializeField] private Sprite _defaultBonusIcon;
 
         private readonly BuildingPoolEntry[] _currentBuildingOffers = new BuildingPoolEntry[4];
         private readonly ShopMinorBonusEntry[] _currentBonusOffers = new ShopMinorBonusEntry[2];
@@ -419,6 +420,7 @@ namespace Game.UI.Shop
                     if (card.TitleText != null) card.TitleText.text = "-";
                     if (card.DescriptionText != null) card.DescriptionText.text = string.Empty;
                     if (card.PriceText != null) card.PriceText.text = "-";
+                    if (card.IconImage != null) card.IconImage.enabled = false;
                     if (card.BuyButton != null) card.BuyButton.interactable = false;
                     continue;
                 }
@@ -428,6 +430,12 @@ namespace Game.UI.Shop
                 if (card.TitleText != null) card.TitleText.text = offer.Title;
                 if (card.DescriptionText != null) card.DescriptionText.text = offer.Description;
                 if (card.PriceText != null) card.PriceText.text = sold ? "КУПЛЕНО" : $"{offer.Cost} м.";
+                if (card.IconImage != null)
+                {
+                    Sprite icon = offer.Icon != null ? offer.Icon : _defaultBonusIcon;
+                    card.IconImage.sprite = icon;
+                    card.IconImage.enabled = icon != null;
+                }
                 if (card.BuyButton != null) card.BuyButton.interactable = canAfford;
             }
         }

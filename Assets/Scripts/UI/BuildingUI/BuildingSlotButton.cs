@@ -43,6 +43,7 @@ namespace Game.UI.BuildingUI
             Debug.Assert(_nameText != null, "[BuildingSlotButton] _nameText is not assigned!", this);
             Debug.Assert(_background != null, "[BuildingSlotButton] _background is not assigned!", this);
             EnsureCountText();
+            EnsureIconImage();
         }
 
         public void InitializeReferences(
@@ -60,6 +61,37 @@ namespace Game.UI.BuildingUI
             _countText = countText;
             _iconImage = iconImage;
             EnsureCountText();
+            EnsureIconImage();
+        }
+
+        private void EnsureIconImage()
+        {
+            if (_iconImage == null)
+            {
+                Transform existing = transform.Find("Icon");
+                if (existing != null)
+                {
+                    _iconImage = existing.GetComponent<Image>();
+                }
+                else
+                {
+                    var go = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+                    go.transform.SetParent(transform, false);
+                    _iconImage = go.GetComponent<Image>();
+                }
+            }
+
+            if (_iconImage != null)
+            {
+                _iconImage.preserveAspect = true;
+                _iconImage.raycastTarget = false;
+                var rt = _iconImage.rectTransform;
+                rt.anchorMin = new Vector2(0.5f, 0.54f);
+                rt.anchorMax = new Vector2(0.5f, 0.54f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = Vector2.zero;
+                rt.sizeDelta = new Vector2(64f, 64f);
+            }
         }
 
         private void EnsureCountText()
@@ -129,11 +161,16 @@ namespace Game.UI.BuildingUI
 
             _hotkeyText.text = (slotIndex + 1).ToString();
             EnsureCountText();
+            EnsureIconImage();
 
             if (_data == null || _count <= 0)
             {
                 _costText.text = "-";
-                _nameText.text = "Пусто";
+                if (_nameText != null)
+                {
+                    _nameText.gameObject.SetActive(true);
+                    _nameText.text = "Пусто";
+                }
                 if (_countText != null) _countText.text = string.Empty;
                 if (_iconImage != null)
                 {
@@ -144,16 +181,22 @@ namespace Game.UI.BuildingUI
                 return;
             }
 
-            _nameText.text = _data.DisplayName;
             if (_countText != null)
             {
                 _countText.text = $"x{_count}";
             }
 
+            bool hasIcon = _data.Icon != null && _iconImage != null;
             if (_iconImage != null)
             {
                 _iconImage.sprite = _data.Icon;
-                _iconImage.enabled = _data.Icon != null;
+                _iconImage.enabled = hasIcon;
+            }
+
+            if (_nameText != null)
+            {
+                _nameText.text = _data.DisplayName;
+                _nameText.gameObject.SetActive(!hasIcon);
             }
 
             UpdateCostDisplay();

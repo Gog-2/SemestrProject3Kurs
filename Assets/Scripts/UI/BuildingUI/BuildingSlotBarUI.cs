@@ -3,6 +3,7 @@ using UnityEngine;
 using Alchemy.Inspector;
 using Game.Buildings;
 using Game.Core;
+using Game.UI.Tutorial;
 
 namespace Game.UI.BuildingUI
 {
@@ -57,6 +58,7 @@ namespace Game.UI.BuildingUI
             }
 
             WalletUI.Instance?.HideSellPreview();
+            BuildingTooltipUI.Instance?.Hide();
         }
 
         public void RefreshSlots()
@@ -75,6 +77,12 @@ namespace Game.UI.BuildingUI
                 bool visible = i < maxSlots;
                 _slotButtons[i].gameObject.SetActive(visible);
                 if (!visible) continue;
+
+                if (i < 5)
+                {
+                    var slotTarget = _slotButtons[i].GetComponent<TutorialTarget>() ?? _slotButtons[i].gameObject.AddComponent<TutorialTarget>();
+                    slotTarget.SetTargetId(TutorialTargetId.BottomBar_BuildingSlot_0 + i);
+                }
 
                 BuildingData data = (entries != null && i < entries.Count) ? entries[i].Data : null;
                 int count = (entries != null && i < entries.Count) ? entries[i].Count : 0;
@@ -129,17 +137,29 @@ namespace Game.UI.BuildingUI
 
         private void OnSlotPointerEnter(int slotIndex)
         {
-            if (BuildingManager.Instance == null || WalletUI.Instance == null) return;
+            if (BuildingManager.Instance == null) return;
             int refund = BuildingManager.Instance.GetUnplacedSellRefund(slotIndex);
             if (refund > 0)
             {
-                WalletUI.Instance.ShowSellPreview(refund);
+                WalletUI.Instance?.ShowSellPreview(refund);
+            }
+
+            IReadOnlyList<BuildingSlotEntry> entries = BuildingManager.Instance.SlotEntries;
+            if (entries != null && slotIndex >= 0 && slotIndex < entries.Count && entries[slotIndex].Data != null)
+            {
+                BuildingData data = entries[slotIndex].Data;
+                float discountMult = RunProgressionManager.Instance != null
+                    ? RunProgressionManager.Instance.GetEffectiveUpgradeCostMultiplier()
+                    : 1f;
+                int cost = Mathf.Max(1, Mathf.RoundToInt(data.GetStats(1).cost * discountMult));
+                BuildingTooltipUI.Instance?.Show(data, cost, refund);
             }
         }
 
         private void OnSlotPointerExit()
         {
             WalletUI.Instance?.HideSellPreview();
+            BuildingTooltipUI.Instance?.Hide();
         }
 
         private void OnCoinsChanged(int currentCoins)

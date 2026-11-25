@@ -42,6 +42,7 @@ namespace Game.Buildings
         public string Id;
         public string Title;
         public string Description;
+        public Sprite Icon;
         public UpgradeEffectType EffectType;
         public float Value;
         [Min(1)] public int Cost = 35;

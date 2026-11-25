@@ -827,7 +827,11 @@ namespace Game.Editor
             so.FindProperty("_visualScale").vector3Value = visualScale;
             so.FindProperty("_tintColor").colorValue = tintColor;
             so.FindProperty("_honorReward").intValue = honorReward;
-            if (sprite != null) so.FindProperty("_sprite").objectReferenceValue = sprite;
+            var spriteProp = so.FindProperty("_sprite");
+            if (sprite != null && spriteProp.objectReferenceValue == null)
+            {
+                spriteProp.objectReferenceValue = sprite;
+            }
 
             var lootProp = so.FindProperty("_lootTable");
             if (lootProp != null)

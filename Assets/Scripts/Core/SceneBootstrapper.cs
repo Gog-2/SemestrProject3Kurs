@@ -3,11 +3,13 @@ using UnityEngine;
 using Alchemy.Inspector;
 using Game.Buildings;
 using Game.Enemies.Spawning;
+using Game.Environment;
 using Game.Loot;
 using Game.Pathfinding;
 using Game.Projectiles;
 using Game.Spells;
 using Game.UI;
+using Game.UI.WorldHealthBars;
 using Game.Units;
 using Game.WaveSystem;
 using Game.Weapons;
@@ -136,6 +138,8 @@ namespace Game.Core
             }
 
             EnsureSpellSystems(log);
+            EnsureWorldHealthBars(log);
+            EnsureEnvironmentProps(gridMap, castle, log);
 
             // 6. Refresh UI components
             var walletUI = FindAnyObjectByType<WalletUI>(FindObjectsInactive.Include);
@@ -260,6 +264,47 @@ namespace Game.Core
             if (panel != null && scrollMgr != null)
             {
                 panel.Bind(scrollMgr);
+            }
+        }
+
+        private void EnsureWorldHealthBars(System.Text.StringBuilder log)
+        {
+            var healthBarMgr = WorldHealthBarManager.Instance ?? FindAnyObjectByType<WorldHealthBarManager>();
+            if (healthBarMgr == null)
+            {
+                healthBarMgr = gameObject.AddComponent<WorldHealthBarManager>();
+                log.AppendLine("[PASS] WorldHealthBarManager auto-created");
+            }
+            else
+            {
+                log.AppendLine("[PASS] WorldHealthBarManager found");
+            }
+
+            var controlBar = FindAnyObjectByType<HUDControlBarUI>(FindObjectsInactive.Include);
+            if (controlBar != null)
+            {
+                controlBar.RefreshAll();
+            }
+        }
+
+        private void EnsureEnvironmentProps(GridMap gridMap, Castle castle, System.Text.StringBuilder log)
+        {
+            var envGenerator = FindAnyObjectByType<EnvironmentPropGenerator>();
+            if (envGenerator == null)
+            {
+                var envGo = new GameObject("EnvironmentPropGenerator");
+                envGenerator = envGo.AddComponent<EnvironmentPropGenerator>();
+                log.AppendLine("[PASS] EnvironmentPropGenerator auto-created");
+            }
+            else
+            {
+                log.AppendLine("[PASS] EnvironmentPropGenerator found");
+            }
+
+            if (!envGenerator.HasGenerated)
+            {
+                envGenerator.Generate(gridMap, castle);
+                log.AppendLine("[PASS] Environment props (trees & fog) generated");
             }
         }
     }

@@ -19,7 +19,7 @@ MonoBehaviour:
     \u0432\u0440\u0430\u0433\u043E\u0432 \u0432 \u043E\u0431\u043B\u0430\u0441\u0442\u0438
     \u0432 \u043E\u0432\u0435\u0446-\u043F\u0440\u0438\u043C\u0430\u043D\u043E\u043A
     (40 HP, \u043F\u0440\u043E\u0432\u043E\u043A\u0430\u0446\u0438\u044F 3 \u043A\u043B.)."
-  _icon: {fileID: 21300000, guid: 4fcdb97953d49ca44b26eaeea341b645, type: 3}
+  _icon: {fileID: 21300000, guid: 497f0d4d5e84ab640a948c22c9f035e2, type: 3}
   _accentColor: {r: 0.95, g: 0.65, b: 0.85, a: 1}
   _levels:
   - primaryDamage: 0

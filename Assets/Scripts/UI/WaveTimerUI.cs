@@ -5,6 +5,7 @@ using TMPro;
 using DG.Tweening;
 using Alchemy.Inspector;
 using Game.Core;
+using Game.UI.Views;
 using Game.WaveSystem;
 
 namespace Game.UI
@@ -15,6 +16,7 @@ namespace Game.UI
         [SerializeField] private WaveController _waveController;
         [SerializeField] private TextMeshProUGUI _timerText;
         [SerializeField] private Button _startWaveButton;
+        [SerializeField] private WaveTimerView _view;
 
         [Title("Animation Settings")]
         [SerializeField] private Color _normalColor = Color.white;
@@ -28,10 +30,21 @@ namespace Game.UI
 
         private void Awake()
         {
-            Debug.Assert(_timerText != null, "[WaveTimerUI] _timerText is not assigned!", this);
+            if (_view == null) _view = GetComponent<WaveTimerView>();
+            if (_timerText == null && _view != null && _view.TimerText != null)
+            {
+                _timerText = _view.TimerText as TextMeshProUGUI;
+            }
+            if (_startWaveButton == null && _view != null)
+            {
+                _startWaveButton = _view.StartWaveButton;
+            }
+
+            Debug.Assert(_timerText != null || _view != null, "[WaveTimerUI] _timerText is not assigned!", this);
 
             if (_startWaveButton != null)
             {
+                _startWaveButton.onClick.RemoveListener(OnStartWaveButtonClicked);
                 _startWaveButton.onClick.AddListener(OnStartWaveButtonClicked);
                 _startWaveButton.gameObject.SetActive(false);
             }
@@ -250,7 +263,7 @@ namespace Game.UI
             }
 
             _lastDisplayedSecond = totalSec;
-            _timerText.text = $"Фаза строительства: {totalSec}с\n<size=65%><color=#FFE066>[Пробел] Начать волну</color></size>";
+            _timerText.text = $"Фаза строительства: {totalSec}с";
             _timerText.color = _buildingColor;
         }
 

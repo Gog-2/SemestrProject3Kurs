@@ -5,6 +5,7 @@ using TMPro;
 using Alchemy.Inspector;
 using Game.Weapons;
 using Game.Core;
+using Game.UI.Views;
 
 namespace Game.UI
 {
@@ -21,8 +22,9 @@ namespace Game.UI
         [SerializeField] private float _reticleRadius = 0.45f;
         [SerializeField] private int _reticleSegments = 48;
 
-        [Title("Cooldown Display")]
+        [Title("Cooldown Display (MVC View)")]
         [SerializeField] private TMP_Text _cooldownText;
+        [SerializeField] private WeaponFireButtonView _fireButtonView;
 
         private bool _inputRegistered;
         private bool _visualsVisible;
@@ -40,9 +42,18 @@ namespace Game.UI
                 _mainCamera = Camera.main;
             }
 
+            if (_fireButtonView == null)
+            {
+                _fireButtonView = GetComponent<WeaponFireButtonView>();
+            }
+
             if (_cooldownText != null)
             {
                 _cooldownText.raycastTarget = false;
+                if (_fireButtonView != null)
+                {
+                    _cooldownText.gameObject.SetActive(false);
+                }
             }
         }
 
@@ -90,9 +101,18 @@ namespace Game.UI
                 _weapon.AimingToggled += SetAimVisuals;
             }
 
+            if (_fireButtonView == null)
+            {
+                _fireButtonView = GetComponent<WeaponFireButtonView>();
+            }
+
             if (_cooldownText != null)
             {
                 _cooldownText.raycastTarget = false;
+                if (_fireButtonView != null)
+                {
+                    _cooldownText.gameObject.SetActive(false);
+                }
             }
 
             EnsureAimVisuals();
@@ -272,12 +292,26 @@ namespace Game.UI
 
         private void OnCooldownChanged(float current, float max)
         {
+            if (_fireButtonView != null)
+            {
+                _fireButtonView.SetCooldownProgress(current, max);
+            }
             UpdateCooldownText();
         }
 
         private void UpdateCooldownText()
         {
-            if (_cooldownText == null || _weapon == null) return;
+            if (_weapon == null) return;
+
+            if (_fireButtonView != null)
+            {
+                _fireButtonView.SetAiming(_weapon.IsAiming);
+                _fireButtonView.SetCooldownProgress(_weapon.CooldownTimer, _weapon.MaxCooldown);
+                if (_cooldownText != null) _cooldownText.gameObject.SetActive(false);
+                return;
+            }
+
+            if (_cooldownText == null) return;
 
             if (_weapon.IsAiming)
             {

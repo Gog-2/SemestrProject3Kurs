@@ -358,7 +358,7 @@ namespace Game.UI
             _stage = SelectionStage.Closed;
             StopRoulette();
 
-            Time.timeScale = 1f;
+            Time.timeScale = GameManager.Instance != null ? GameManager.Instance.GameSpeedMultiplier : 1f;
 
             if (GameManager.Instance != null)
             {

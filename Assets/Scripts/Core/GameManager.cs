@@ -28,9 +28,11 @@ namespace Game.Core
         public GameState CurrentState => _currentState;
         public bool IsPaused => _currentState == GameState.Paused;
         public bool CanTogglePause => _currentState == GameState.Playing || _currentState == GameState.Paused;
+        public float GameSpeedMultiplier { get; private set; } = 1f;
 
         public event Action<GameState> StateChanged;
         public event Action<bool> PauseToggled;
+        public event Action<float> GameSpeedChanged;
 
         private void Awake()
         {
@@ -120,12 +122,31 @@ namespace Game.Core
             }
             else if (_currentState == GameState.Playing)
             {
-                Time.timeScale = 1f;
+                Time.timeScale = GameSpeedMultiplier;
                 _pauseUI?.SetVisible(false);
                 PauseToggled?.Invoke(false);
             }
 
             StateChanged?.Invoke(_currentState);
+        }
+
+        public void SetGameSpeed(float speed)
+        {
+            float clamped = Mathf.Clamp(speed, 1f, 3f);
+            if (Mathf.Approximately(GameSpeedMultiplier, clamped)) return;
+
+            GameSpeedMultiplier = clamped;
+            if (_currentState == GameState.Playing)
+            {
+                Time.timeScale = GameSpeedMultiplier;
+            }
+            GameSpeedChanged?.Invoke(GameSpeedMultiplier);
+        }
+
+        public void CycleGameSpeed()
+        {
+            float next = GameSpeedMultiplier < 1.5f ? 2f : (GameSpeedMultiplier < 2.5f ? 3f : 1f);
+            SetGameSpeed(next);
         }
 
         [Button]
