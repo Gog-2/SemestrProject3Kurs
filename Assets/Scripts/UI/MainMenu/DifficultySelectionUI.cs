@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -12,21 +13,48 @@ namespace Game.UI.MainMenu
         [SerializeField] private Button _baseButton;
         [SerializeField] private Button _hardButton;
         [SerializeField] private Button _legendaryButton;
+        [SerializeField] private Image _baseButtonImage;
+        [SerializeField] private Image _hardButtonImage;
+        [SerializeField] private Image _legendaryButtonImage;
 
         [Title("Labels & Description")]
         [SerializeField] private TMP_Text _baseButtonText;
         [SerializeField] private TMP_Text _hardButtonText;
         [SerializeField] private TMP_Text _legendaryButtonText;
+        [SerializeField] private TMP_Text _titleText;
         [SerializeField] private TMP_Text _descriptionText;
+        [SerializeField] private Image _previewImage;
+
+        [Title("Difficulty Icons (Assign Generated Sprites)")]
+        [SerializeField] private Sprite _baseIcon;
+        [SerializeField] private Sprite _hardIcon;
+        [SerializeField] private Sprite _legendaryIcon;
+
+        [Title("Difficulty Cards Strip")]
+        [SerializeField] private Transform _cardsContainer;
+        [SerializeField] private SelectionCardView _cardPrefab;
 
         [Title("Colors")]
         [SerializeField] private Color _selectedColor = new(0.22f, 0.58f, 0.32f, 1f);
         [SerializeField] private Color _unlockedColor = new(0.20f, 0.35f, 0.55f, 1f);
         [SerializeField] private Color _lockedColor = new(0.22f, 0.22f, 0.26f, 0.70f);
 
+        private static readonly DifficultyMode[] Modes =
+        {
+            DifficultyMode.Base,
+            DifficultyMode.Hard,
+            DifficultyMode.Legendary
+        };
+
+        private readonly List<SelectionCardView> _cards = new();
+
         private void Awake()
         {
             BindButtons();
+            if (_cardsContainer != null)
+            {
+                SelectionCardStripHelper.BuildCards(_cardsContainer, _cardPrefab, Modes.Length, _cards, OnCardClicked);
+            }
         }
 
         private void OnEnable()
@@ -106,9 +134,9 @@ namespace Game.UI.MainMenu
 
             SyncRunConfig(selected);
 
-            UpdateButtonVisual(_baseButton, _baseButtonText, DifficultyMode.Base, selected);
-            UpdateButtonVisual(_hardButton, _hardButtonText, DifficultyMode.Hard, selected);
-            UpdateButtonVisual(_legendaryButton, _legendaryButtonText, DifficultyMode.Legendary, selected);
+            UpdateButtonVisual(_baseButton, _baseButtonImage, _baseButtonText, DifficultyMode.Base, selected);
+            UpdateButtonVisual(_hardButton, _hardButtonImage, _hardButtonText, DifficultyMode.Hard, selected);
+            UpdateButtonVisual(_legendaryButton, _legendaryButtonImage, _legendaryButtonText, DifficultyMode.Legendary, selected);
 
             if (_descriptionText != null)
             {
@@ -123,9 +151,78 @@ namespace Game.UI.MainMenu
                 }
                 _descriptionText.text = desc;
             }
+
+            if (_titleText != null)
+            {
+                _titleText.text = GetTitle(selected);
+            }
+
+            if (_previewImage != null)
+            {
+                Sprite icon = GetIcon(selected);
+                _previewImage.sprite = icon;
+                _previewImage.enabled = icon != null;
+            }
+
+            RefreshCards(selected);
         }
 
-        private void UpdateButtonVisual(Button button, TMP_Text label, DifficultyMode mode, DifficultyMode selected)
+        private void RefreshCards(DifficultyMode selected)
+        {
+            for (int i = 0; i < _cards.Count && i < Modes.Length; i++)
+            {
+                DifficultyMode mode = Modes[i];
+                bool unlocked = MetaSaveManager.IsDifficultyUnlocked(mode);
+                string sub = mode switch
+                {
+                    DifficultyMode.Base => "x1.0 наград",
+                    DifficultyMode.Hard => "x1.25 наград",
+                    DifficultyMode.Legendary => "x1.5 наград",
+                    _ => string.Empty
+                };
+
+                _cards[i].Render(
+                    GetIcon(mode),
+                    GetTitle(mode),
+                    sub,
+                    unlocked,
+                    unlocked && selected == mode,
+                    selected == mode,
+                    0,
+                    "ВЫБРАНА",
+                    "ОТКРЫТА");
+            }
+        }
+
+        private void OnCardClicked(int index)
+        {
+            if (index < 0 || index >= Modes.Length) return;
+            SelectDifficulty(Modes[index]);
+        }
+
+        private static string GetTitle(DifficultyMode mode)
+        {
+            return mode switch
+            {
+                DifficultyMode.Base => "Базовая",
+                DifficultyMode.Hard => "Усложнённая",
+                DifficultyMode.Legendary => "Легендарная",
+                _ => mode.ToString()
+            };
+        }
+
+        private Sprite GetIcon(DifficultyMode mode)
+        {
+            return mode switch
+            {
+                DifficultyMode.Base => _baseIcon,
+                DifficultyMode.Hard => _hardIcon,
+                DifficultyMode.Legendary => _legendaryIcon,
+                _ => null
+            };
+        }
+
+        private void UpdateButtonVisual(Button button, Image buttonImage, TMP_Text label, DifficultyMode mode, DifficultyMode selected)
         {
             bool unlocked = MetaSaveManager.IsDifficultyUnlocked(mode);
             bool isSelected = selected == mode;
@@ -133,13 +230,13 @@ namespace Game.UI.MainMenu
             if (button != null)
             {
                 button.interactable = unlocked;
-                Image img = button.GetComponent<Image>();
-                if (img != null)
-                {
-                    img.color = !unlocked
-                        ? _lockedColor
-                        : (isSelected ? _selectedColor : _unlockedColor);
-                }
+            }
+
+            if (buttonImage != null)
+            {
+                buttonImage.color = !unlocked
+                    ? _lockedColor
+                    : (isSelected ? _selectedColor : _unlockedColor);
             }
 
             if (label != null)

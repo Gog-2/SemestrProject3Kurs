@@ -35,6 +35,7 @@ namespace Game.Buildings
         protected Tweener _colorTween;
 
         public BuildingData Data => _data;
+        public SpriteRenderer SpriteRenderer => _spriteRenderer;
         public int CurrentLevel => _currentLevel;
         public int CombatXP => _combatXP;
         public BuildingLevelStats CurrentStats => _data != null ? _data.GetStats(_currentLevel) : default;
@@ -58,14 +59,12 @@ namespace Game.Buildings
             }
         }
 
-        // IBuilding
         public float BreakCost => PathBreakCost;
         public virtual float PathBreakCost => CurrentHP;
         public virtual bool CanBeTargetedByEnemies => _data == null || _data.IsDestructible;
         public Vector2Int Origin => _originCell;
         public Vector2Int Size => _data != null ? _data.Size : Vector2Int.one;
 
-        // IDamageable
         public int CurrentHP => _currentHP;
         public int MaxHP => CalculateEffectiveMaxHP();
         public bool IsDead => _currentHP <= 0;
@@ -118,19 +117,6 @@ namespace Game.Buildings
 
         protected virtual void Awake()
         {
-            if (_spriteRenderer == null)
-            {
-                _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-            }
-
-            if (_modelTransform == null)
-            {
-                _modelTransform = _spriteRenderer != null ? _spriteRenderer.transform : transform;
-            }
-
-            Debug.Assert(_spriteRenderer != null, $"[{name}] _spriteRenderer is missing!", this);
-            Debug.Assert(_modelTransform != null, $"[{name}] _modelTransform is missing!", this);
-
             _originalColor = _spriteRenderer.color;
         }
 
@@ -303,7 +289,6 @@ namespace Game.Buildings
 
             if (fullHealFromXp)
             {
-                // Full-heal building itself on Combat XP upgrade (live units are NOT healed per GDD)
                 _currentHP = newMaxHP;
                 _combatXP = 0;
             }
@@ -345,38 +330,10 @@ namespace Game.Buildings
 
         protected void UpdateCombatXpHighlight()
         {
-            bool ready = IsCombatXpReady;
-            if (!ready)
-            {
-                if (_xpHighlightRenderer != null)
-                {
-                    _xpHighlightRenderer.enabled = false;
-                }
-                return;
-            }
-
-            EnsureXpHighlightRenderer();
             if (_xpHighlightRenderer != null)
             {
-                _xpHighlightRenderer.enabled = true;
+                _xpHighlightRenderer.enabled = IsCombatXpReady;
             }
-        }
-
-        private void EnsureXpHighlightRenderer()
-        {
-            if (_xpHighlightRenderer != null || _spriteRenderer == null || _spriteRenderer.sprite == null) return;
-
-            var go = new GameObject("CombatXpHighlight");
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition = Vector3.zero;
-            Vector3 baseScale = _spriteRenderer.transform.localScale;
-            go.transform.localScale = baseScale * 1.12f;
-
-            _xpHighlightRenderer = go.AddComponent<SpriteRenderer>();
-            _xpHighlightRenderer.sprite = _spriteRenderer.sprite;
-            _xpHighlightRenderer.color = new Color(1f, 0.85f, 0.15f, 0.45f);
-            _xpHighlightRenderer.sortingLayerID = _spriteRenderer.sortingLayerID;
-            _xpHighlightRenderer.sortingOrder = _spriteRenderer.sortingOrder - 1;
         }
 
         public virtual void DestroyBuilding()

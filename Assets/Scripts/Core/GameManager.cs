@@ -45,9 +45,6 @@ namespace Game.Core
             Instance = this;
             _metaResultsCommitted = false;
             Time.timeScale = 1f;
-
-            if (_pauseUI == null) _pauseUI = FindAnyObjectByType<PauseUI>();
-            if (_gameOverUI == null) _gameOverUI = FindAnyObjectByType<GameOverUI>();
         }
 
         private void Start()
@@ -106,7 +103,7 @@ namespace Game.Core
             if (_currentState == GameState.Paused)
             {
                 Time.timeScale = 0f;
-                _pauseUI?.SetVisible(true);
+                _pauseUI.SetVisible(true);
                 PauseToggled?.Invoke(true);
             }
             else if (_currentState == GameState.GameOver || _currentState == GameState.Victory)
@@ -115,15 +112,15 @@ namespace Game.Core
                 CommitRunMetaResults(isVictory);
 
                 Time.timeScale = 0f;
-                _pauseUI?.SetVisible(false);
+                _pauseUI.SetVisible(false);
                 PauseToggled?.Invoke(false);
 
-                _gameOverUI?.Show(isVictory: isVictory);
+                _gameOverUI.Show(isVictory: isVictory);
             }
             else if (_currentState == GameState.Playing)
             {
                 Time.timeScale = GameSpeedMultiplier;
-                _pauseUI?.SetVisible(false);
+                _pauseUI.SetVisible(false);
                 PauseToggled?.Invoke(false);
             }
 
@@ -194,7 +191,6 @@ namespace Game.Core
         public void LoadMainMenu()
         {
             Time.timeScale = 1f;
-            // Checks if scene "MainMenu" exists in BuildSettings, otherwise load index 0 or log
             if (Application.CanStreamedLevelBeLoaded("MainMenu"))
             {
                 SceneManager.LoadScene("MainMenu");

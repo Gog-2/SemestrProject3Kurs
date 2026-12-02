@@ -49,6 +49,20 @@ namespace Game.WaveSystem
         public IWaveTimer Timer => _waveTimer;
         public EnemySpawner Spawner => _spawner;
 
+        public void SetWaveConfigs(IReadOnlyList<WaveConfig> configs)
+        {
+            if (configs == null || configs.Count == 0) return;
+
+            _waveConfigs.Clear();
+            for (int i = 0; i < configs.Count; i++)
+            {
+                if (configs[i] != null)
+                {
+                    _waveConfigs.Add(configs[i]);
+                }
+            }
+        }
+
         public WaveConfig CurrentWaveConfig
         {
             get
@@ -78,29 +92,12 @@ namespace Game.WaveSystem
         {
             Instance = this;
             EnsureWaveConfigsPopulated();
-
-            if (_castle == null)
-            {
-                Debug.LogError($"[{nameof(WaveController)}] '_castle' is not assigned in Inspector!", this);
-                enabled = false;
-                return;
-            }
-
-            if (_spawner == null)
-            {
-                Debug.LogError($"[{nameof(WaveController)}] '_spawner' is not assigned in Inspector!", this);
-                enabled = false;
-                return;
-            }
         }
 
         private void Start()
         {
-            if (_castle != null)
-            {
-                _castle.Destroyed -= OnCastleDestroyed;
-                _castle.Destroyed += OnCastleDestroyed;
-            }
+            _castle.Destroyed -= OnCastleDestroyed;
+            _castle.Destroyed += OnCastleDestroyed;
 
             WaveConfig firstConfig = CurrentWaveConfig;
             if (firstConfig != null)
@@ -156,12 +153,6 @@ namespace Game.WaveSystem
         [Button]
         public void StartWave()
         {
-            if (_castle == null || _spawner == null)
-            {
-                Debug.LogError($"[{nameof(WaveController)}] Cannot start wave: missing '_castle' or '_spawner' reference!", this);
-                return;
-            }
-
             if (_currentState == WaveState.GameOver)
             {
                 _castle?.HealFull();
@@ -253,7 +244,6 @@ namespace Game.WaveSystem
             OnBuildingPhaseStarted?.Invoke();
             BuildingPhaseTimeChanged?.Invoke(_buildingPhaseRemainingTime);
 
-            // GIG-43 / GIG-44: Present any queued Castle level-up chest(s) when entering pause
             if (RunProgressionManager.Instance != null)
             {
                 RunProgressionManager.Instance.TryPresentNextPendingUpgrade(viaChest: true);
@@ -265,7 +255,6 @@ namespace Game.WaveSystem
                 if (_currentState == WaveState.GameOver) return;
                 if (_skipBuildingPhaseRequested) break;
 
-                // Pause countdown while in-run shop or chest/upgrade modal is open
                 bool pauseTimer = InRunShopUI.IsAnyShopOpen ||
                     (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Playing);
                 if (pauseTimer) continue;
@@ -291,7 +280,6 @@ namespace Game.WaveSystem
                 SetState(WaveState.WaveActive);
                 OnWaveStarted?.Invoke();
 
-                // D-4 Option A / GIG-46: When timer hits 00:00, stop spawning immediately and order survivors to retreat
                 using var spawnCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 UniTask timerTask = _waveTimer.RunAsync(config.DurationSeconds, ct);
                 UniTask spawnTask = RunEnemySpawningAsync(config, spawnCts.Token);
@@ -330,7 +318,6 @@ namespace Game.WaveSystem
                     retreatGraceRemaining -= 0.2f;
                 }
 
-                // Force-release any stuck retreating enemies silently without granting coins/XP
                 if (_spawner != null && _spawner.ActiveEnemyCount > 0)
                 {
                     _spawner.ClearAllEnemies();
@@ -344,7 +331,6 @@ namespace Game.WaveSystem
                 SetState(WaveState.WaveCompleted);
                 OnWaveCleared?.Invoke();
 
-                // GIG-112: Award +15 CombatXP to surviving buildings at end of wave
                 var activeBuildings = Building.ActiveBuildings;
                 for (int i = activeBuildings.Count - 1; i >= 0; i--)
                 {

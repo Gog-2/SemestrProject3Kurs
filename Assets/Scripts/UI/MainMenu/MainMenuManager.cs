@@ -14,6 +14,7 @@ namespace Game.UI.MainMenu
         [SerializeField] private GameObject _knightSelectionPanel;
         [SerializeField] private GameObject _arenaSelectionPanel;
         [SerializeField] private GameObject _weaponSelectionPanel;
+        [SerializeField] private GameObject _difficultySelectionPanel;
         [SerializeField] private GameObject _shopPanel;
         [SerializeField] private GameObject _settingsPanel;
 
@@ -29,42 +30,35 @@ namespace Game.UI.MainMenu
         [Title("Wizard Flow Buttons")]
         [SerializeField] private Button _knightToArenaButton;
         [SerializeField] private Button _arenaToWeaponButton;
+        [SerializeField] private Button _weaponToDifficultyButton;
         [SerializeField] private Button _startRunButton;
         [SerializeField] private Button _backToTitleButton;
 
         private void Awake()
         {
-            Debug.Assert(_titlePanel != null, "[MainMenuManager] _titlePanel is not assigned!", this);
-            Debug.Assert(_knightSelectionPanel != null, "[MainMenuManager] _knightSelectionPanel is not assigned!", this);
-            Debug.Assert(_arenaSelectionPanel != null, "[MainMenuManager] _arenaSelectionPanel is not assigned!", this);
-            Debug.Assert(_weaponSelectionPanel != null, "[MainMenuManager] _weaponSelectionPanel is not assigned!", this);
-            Debug.Assert(_shopPanel != null, "[MainMenuManager] _shopPanel is not assigned!", this);
-            Debug.Assert(_diamondBalanceText != null, "[MainMenuManager] _diamondBalanceText is not assigned!", this);
-
-            Debug.Assert(_playButton != null, "[MainMenuManager] _playButton is not assigned!", this);
-            Debug.Assert(_shopButton != null, "[MainMenuManager] _shopButton is not assigned!", this);
-            Debug.Assert(_quitButton != null, "[MainMenuManager] _quitButton is not assigned!", this);
-            Debug.Assert(_knightToArenaButton != null, "[MainMenuManager] _knightToArenaButton is not assigned!", this);
-            Debug.Assert(_arenaToWeaponButton != null, "[MainMenuManager] _arenaToWeaponButton is not assigned!", this);
-            Debug.Assert(_startRunButton != null, "[MainMenuManager] _startRunButton is not assigned!", this);
-            Debug.Assert(_backToTitleButton != null, "[MainMenuManager] _backToTitleButton is not assigned!", this);
-
             MetaSaveManager.ApplyAudioVolumes();
 
             _playButton.onClick.AddListener(OpenKnightSelection);
             _shopButton.onClick.AddListener(OpenShop);
-            if (_settingsButton != null)
-            {
-                _settingsButton.onClick.AddListener(OpenSettings);
-            }
+            _settingsButton.onClick.AddListener(OpenSettings);
             _quitButton.onClick.AddListener(OnQuitClicked);
 
             _knightToArenaButton.onClick.AddListener(OpenArenaSelection);
             _arenaToWeaponButton.onClick.AddListener(OpenWeaponSelection);
+            _weaponToDifficultyButton.onClick.AddListener(OpenDifficultySelection);
             _startRunButton.onClick.AddListener(StartRun);
             _backToTitleButton.onClick.AddListener(OpenTitle);
 
             OpenTitle();
+        }
+
+        private void Start()
+        {
+            var audio = Game.Audio.AudioManager.Instance;
+            if (audio != null && audio.Catalog != null && audio.Catalog.MainMenuMusic != null)
+            {
+                audio.PlayMusic(audio.Catalog.MainMenuMusic);
+            }
         }
 
         private void OnEnable()
@@ -107,6 +101,15 @@ namespace Game.UI.MainMenu
             _weaponSelectionPanel.SetActive(true);
         }
 
+        public void OpenDifficultySelection()
+        {
+            HideAllPanels();
+            if (_difficultySelectionPanel != null)
+            {
+                _difficultySelectionPanel.SetActive(true);
+            }
+        }
+
         public void OpenShop()
         {
             HideAllPanels();
@@ -141,6 +144,7 @@ namespace Game.UI.MainMenu
             _knightSelectionPanel.SetActive(false);
             _arenaSelectionPanel.SetActive(false);
             _weaponSelectionPanel.SetActive(false);
+            if (_difficultySelectionPanel != null) _difficultySelectionPanel.SetActive(false);
             _shopPanel.SetActive(false);
             if (_settingsPanel != null) _settingsPanel.SetActive(false);
         }

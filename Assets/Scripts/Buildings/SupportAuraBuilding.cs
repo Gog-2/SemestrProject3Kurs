@@ -102,7 +102,6 @@ namespace Game.Buildings
             }
         }
 
-        // L1: Left (-1,0); L2: Left+Right; L3: Left+Right+Up (0,+1); L4: Left+Right+Up+Down
         public static bool DoesLibraryAffectOffset(int libraryLevel, Vector2Int offset)
         {
             if (offset == new Vector2Int(-1, 0)) return libraryLevel >= 1;

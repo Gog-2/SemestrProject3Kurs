@@ -116,7 +116,6 @@ namespace Game.Buildings
                 AddCombatXP(amount * 10);
             }
 
-            // Punch animation on production
             _modelTransform.DOPunchScale(Vector3.one * 0.15f, 0.2f, 6, 1f)
                 .SetLink(gameObject)
                 .SetUpdate(true);

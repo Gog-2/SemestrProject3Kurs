@@ -11,6 +11,8 @@ namespace Game.Buildings
         [Title("References")]
         [SerializeField] private GridMap _gridMap;
         [SerializeField] private SpriteRenderer _spriteRenderer;
+        [SerializeField] private Transform _firePoint;
+        [SerializeField] private Game.CameraSystem.CameraController _cameraController;
 
         [Title("Stats & Placement")]
         [SerializeField, Min(1)] private int _maxHP = 1500;
@@ -70,25 +72,9 @@ namespace Game.Buildings
                 gameObject.layer = castleLayer;
             }
 
-            if (_gridMap == null)
-            {
-                _gridMap = FindAnyObjectByType<GridMap>();
-            }
-
-            if (_spriteRenderer == null)
-            {
-                _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-            }
-
-            Debug.Assert(_gridMap != null, "[Castle] _gridMap is not assigned!", this);
-            Debug.Assert(_spriteRenderer != null, "[Castle] _spriteRenderer is not assigned!", this);
-
-            if (_spriteRenderer != null)
-            {
-                _spriteRenderer.sortingLayerName = "Buildings";
-                _spriteRenderer.sortingOrder = 6;
-                _originalColor = _spriteRenderer.color;
-            }
+            _spriteRenderer.sortingLayerName = "Buildings";
+            _spriteRenderer.sortingOrder = 6;
+            _originalColor = _spriteRenderer.color;
 
             UpdatePositionAndScale();
         }
@@ -96,32 +82,17 @@ namespace Game.Buildings
         private void Start()
         {
             UpdatePositionAndScale();
+            _gridMap.TryPlace(this);
 
-            if (_gridMap != null)
+            if (_cameraController != null && _cameraController.FocusOnStart)
             {
-                _gridMap.TryPlace(this);
-            }
-
-            var cam = FindAnyObjectByType<Game.CameraSystem.CameraController>();
-            if (cam != null && cam.FocusOnStart)
-            {
-                cam.TeleportTo(transform.position);
+                _cameraController.TeleportTo(transform.position);
             }
         }
 
         [Button]
         public void UpdatePositionAndScale()
         {
-            if (_gridMap == null)
-            {
-                _gridMap = FindAnyObjectByType<GridMap>();
-            }
-
-            if (_spriteRenderer == null)
-            {
-                _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-            }
-
             if (_placeAtMapCenter && _gridMap != null)
             {
                 _originCell = new Vector2Int((_gridMap.Width - _size.x) / 2, (_gridMap.Height - _size.y) / 2);
@@ -134,11 +105,6 @@ namespace Game.Buildings
 
         public void UpdateVisualScale()
         {
-            if (_spriteRenderer == null)
-            {
-                _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-            }
-
             if (_spriteRenderer == null) return;
 
             if (_spriteRenderer.sprite != null)
@@ -149,10 +115,9 @@ namespace Game.Buildings
                     _baseScale = new Vector3(_size.x / spriteWorldSize.x, _size.y / spriteWorldSize.y, 1f);
                     _spriteRenderer.transform.localScale = _baseScale;
 
-                    Transform fp = transform.Find("FirePoint");
-                    if (fp != null)
+                    if (_firePoint != null)
                     {
-                        fp.localPosition = new Vector3(0f, (_size.y * 0.5f) / _baseScale.y, 0f);
+                        _firePoint.localPosition = new Vector3(0f, (_size.y * 0.5f) / _baseScale.y, 0f);
                     }
                     return;
                 }

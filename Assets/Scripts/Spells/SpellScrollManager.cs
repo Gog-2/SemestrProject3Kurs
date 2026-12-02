@@ -26,8 +26,14 @@ namespace Game.Spells
         [Title("Config")]
         [SerializeField, Range(1, MaxScrollSlots)] private int _maxScrolls = MaxScrollSlots;
 
+        private Game.Weapons.CastleWeapon _castleWeapon;
         private readonly List<SpellScrollInstance> _scrolls = new(MaxScrollSlots);
         private int _selectedIndex = -1;
+
+        public void BindWeapon(Game.Weapons.CastleWeapon weapon)
+        {
+            _castleWeapon = weapon;
+        }
 
         public int MaxScrolls => _maxScrolls;
         public IReadOnlyList<SpellScrollInstance> Scrolls => _scrolls;
@@ -82,10 +88,9 @@ namespace Game.Spells
             }
 
             Game.Buildings.BuildingManager.Instance?.CancelAction();
-            var weapon = FindAnyObjectByType<Game.Weapons.CastleWeapon>();
-            if (weapon != null && weapon.IsAiming)
+            if (_castleWeapon != null && _castleWeapon.IsAiming)
             {
-                weapon.CancelAiming();
+                _castleWeapon.CancelAiming();
             }
 
             _selectedIndex = index;

@@ -7,9 +7,6 @@ using Game.UI.WorldHealthBars;
 
 namespace Game.UI
 {
-    /// <summary>
-    /// Top-right utility control bar on the HUD: Game Speed (1x/2x/3x), Health Bar mode, and Pause button.
-    /// </summary>
     public class HUDControlBarUI : MonoBehaviour
     {
         [Title("Buttons")]
@@ -82,23 +79,14 @@ namespace Game.UI
 
         private void BindButtons()
         {
-            if (_speedButton != null)
-            {
-                _speedButton.onClick.RemoveListener(OnSpeedClicked);
-                _speedButton.onClick.AddListener(OnSpeedClicked);
-            }
+            _speedButton.onClick.RemoveListener(OnSpeedClicked);
+            _speedButton.onClick.AddListener(OnSpeedClicked);
 
-            if (_hpModeButton != null)
-            {
-                _hpModeButton.onClick.RemoveListener(OnHpModeClicked);
-                _hpModeButton.onClick.AddListener(OnHpModeClicked);
-            }
+            _hpModeButton.onClick.RemoveListener(OnHpModeClicked);
+            _hpModeButton.onClick.AddListener(OnHpModeClicked);
 
-            if (_pauseButton != null)
-            {
-                _pauseButton.onClick.RemoveListener(OnPauseClicked);
-                _pauseButton.onClick.AddListener(OnPauseClicked);
-            }
+            _pauseButton.onClick.RemoveListener(OnPauseClicked);
+            _pauseButton.onClick.AddListener(OnPauseClicked);
         }
 
         private void Subscribe()

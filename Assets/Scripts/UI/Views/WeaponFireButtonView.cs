@@ -5,10 +5,6 @@ using Alchemy.Inspector;
 
 namespace Game.UI.Views
 {
-    /// <summary>
-    /// Pure MVC View for the castle weapon fire button: hides legacy text and renders
-    /// radial dark-to-light cooldown reveal + aiming highlight.
-    /// </summary>
     public class WeaponFireButtonView : MonoBehaviour
     {
         [Title("Visual Elements")]
@@ -36,7 +32,6 @@ namespace Game.UI.Views
 
         private void Awake()
         {
-            if (_buttonImage == null) _buttonImage = GetComponent<Image>();
             HideLegacyText();
             ConfigureMask();
             ApplyVisuals();
@@ -65,7 +60,6 @@ namespace Game.UI.Views
 
         private void ConfigureMask()
         {
-            if (_cooldownMaskImage == null) return;
             _cooldownMaskImage.type = Image.Type.Filled;
             _cooldownMaskImage.fillMethod = Image.FillMethod.Radial360;
             _cooldownMaskImage.fillOrigin = (int)Image.Origin360.Top;
@@ -76,17 +70,10 @@ namespace Game.UI.Views
 
         private void ApplyVisuals()
         {
-            if (_cooldownMaskImage != null)
-            {
-                bool onCooldown = _cooldownRatio > 0.002f;
-                _cooldownMaskImage.enabled = onCooldown;
-                _cooldownMaskImage.fillAmount = _cooldownRatio;
-            }
-
-            if (_buttonImage != null)
-            {
-                _buttonImage.color = _isAiming ? _aimingColor : _readyColor;
-            }
+            bool onCooldown = _cooldownRatio > 0.002f;
+            _cooldownMaskImage.enabled = onCooldown;
+            _cooldownMaskImage.fillAmount = _cooldownRatio;
+            _buttonImage.color = _isAiming ? _aimingColor : _readyColor;
         }
     }
 }

@@ -20,13 +20,13 @@ namespace Game.Core
         [SerializeField] private UpgradeDatabase _upgradeDatabase;
         [SerializeField] private CastleWeapon _castleWeapon;
 
-        private Castle CastleInstance => _castle != null ? _castle : (_castle = Castle.Instance ?? FindAnyObjectByType<Castle>());
-        private CastleWeapon WeaponInstance => _castleWeapon != null ? _castleWeapon : (_castleWeapon = FindAnyObjectByType<CastleWeapon>());
+        private Castle CastleInstance => _castle;
+        private CastleWeapon WeaponInstance => _castleWeapon;
 
         [Title("Progression State")]
         [ShowInInspector, ReadOnly] private int _currentLevel = 1;
         [ShowInInspector, ReadOnly] private int _currentXP = 0;
-        [ShowInInspector, ReadOnly] private int _xpToNextLevel = 75; // 50 + 1 * 25
+        [ShowInInspector, ReadOnly] private int _xpToNextLevel = 75;
         [ShowInInspector, ReadOnly] private int _lifetimeGoldEarned = 0;
         [ShowInInspector, ReadOnly] private int _pendingUpgradeSelections = 0;
 
@@ -82,8 +82,8 @@ namespace Game.Core
             _castleWeapon = weapon;
         }
 
-        public event Action<int, int> HonorChanged; // current, target
-        public event Action<int, int> XPChanged;    // current, target
+        public event Action<int, int> HonorChanged;
+        public event Action<int, int> XPChanged;
         public event Action<int> LevelUp;
         public event Action<int> BuildSlotsCountChanged;
         public event Action<UpgradeData> UpgradeApplied;
@@ -99,10 +99,6 @@ namespace Game.Core
             }
 
             Instance = this;
-            if (_castle == null)
-            {
-                _castle = Castle.Instance ?? FindAnyObjectByType<Castle>();
-            }
             RecalculateXPThreshold();
             LoadMetaBonuses();
         }
@@ -125,10 +121,6 @@ namespace Game.Core
             }
         }
 
-        /// <summary>
-        /// Lifetime Gold XP (GIG-17, D-5): only enemy coin drops and gold mine income grant castle XP.
-        /// Sell refunds never grant XP.
-        /// </summary>
         public void AddCombatGoldXP(int goldAmount)
         {
             if (goldAmount <= 0) return;
@@ -145,16 +137,13 @@ namespace Game.Core
                 leveledUp = true;
                 RecalculateXPThreshold();
 
-                // +1 building slot every 5 castle levels (GIG-31)
                 if (_currentLevel % 5 == 0)
                 {
                     ModifierState.AddExtraBuildSlots(1);
                 }
 
-                // Auto-upgrade CastleWeapon every 4 castle levels up to Lv 4 (GIG-85, GIG-93)
                 UpgradeWeaponForCastleLevel(_currentLevel);
 
-                // Increase Castle Max HP using selected Knight's HPPerLevel (GIG-17, GIG-97)
                 Castle targetCastle = CastleInstance;
                 if (targetCastle != null)
                 {
@@ -202,7 +191,6 @@ namespace Game.Core
             CastleWeapon weapon = WeaponInstance;
             if (weapon == null) return;
 
-            // Level 1 (Lv 1-3), Level 2 (Lv 4-7), Level 3 (Lv 8-11), Level 4 (Lv 12+)
             int targetWeaponLevel = Mathf.Clamp(1 + castleLevel / 4, 1, 4);
             if (weapon.CurrentLevel < targetWeaponLevel)
             {
@@ -296,8 +284,6 @@ namespace Game.Core
         {
             _effectRegistry.TryApply(effectType, value, ModifierState);
         }
-
-        // --- Unified Modifier Helpers (Upgrades + Meta + Selected Knight Passives) ---
 
         public float GetBuildingMaxHpMultiplier(BuildingData data)
         {

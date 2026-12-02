@@ -6,9 +6,6 @@ using Alchemy.Inspector;
 
 namespace Game.UI.Views
 {
-    /// <summary>
-    /// Pure MVC View for the wave timer banner and Start Wave button.
-    /// </summary>
     public class WaveTimerView : MonoBehaviour
     {
         [Title("Visual Elements")]

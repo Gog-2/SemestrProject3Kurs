@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &9011254178917259403
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2114438886831080435}
+  - component: {fileID: 8280424888852315654}
+  m_Layer: 0
+  m_Name: Weapon_TarCannon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2114438886831080435
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9011254178917259403}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8280424888852315654
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9011254178917259403}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e75469fd9b5f3664d83f08fb1934843a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Weapons.TarCannon
+  _castle: {fileID: 0}
+  _turretVisual: {fileID: 0}
+  _currentLevel: 1
+  _cooldownTimer: 0
+  _levels:
+  - impactDamage: 25
+    splashRadius: 1.5
+    maxRange: 14
+    puddleDuration: 5
+    slowPercent: 0.35
+    cooldown: 5
+    flightTimePerCell: 0.1
+  - impactDamage: 38
+    splashRadius: 1.7
+    maxRange: 16
+    puddleDuration: 5.5
+    slowPercent: 0.45
+    cooldown: 4.2
+    flightTimePerCell: 0.09
+  - impactDamage: 55
+    splashRadius: 2
+    maxRange: 18
+    puddleDuration: 6
+    slowPercent: 0.55
+    cooldown: 3.5
+    flightTimePerCell: 0.08
+  - impactDamage: 80
+    splashRadius: 2.3
+    maxRange: 22
+    puddleDuration: 8
+    slowPercent: 0.7
+    cooldown: 2.8
+    flightTimePerCell: 0.07

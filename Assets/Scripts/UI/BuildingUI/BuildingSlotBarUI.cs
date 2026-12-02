@@ -72,17 +72,9 @@ namespace Game.UI.BuildingUI
 
             for (int i = 0; i < _slotButtons.Length; i++)
             {
-                if (_slotButtons[i] == null) continue;
-
                 bool visible = i < maxSlots;
                 _slotButtons[i].gameObject.SetActive(visible);
                 if (!visible) continue;
-
-                if (i < 5)
-                {
-                    var slotTarget = _slotButtons[i].GetComponent<TutorialTarget>() ?? _slotButtons[i].gameObject.AddComponent<TutorialTarget>();
-                    slotTarget.SetTargetId(TutorialTargetId.BottomBar_BuildingSlot_0 + i);
-                }
 
                 BuildingData data = (entries != null && i < entries.Count) ? entries[i].Data : null;
                 int count = (entries != null && i < entries.Count) ? entries[i].Count : 0;
@@ -113,6 +105,10 @@ namespace Game.UI.BuildingUI
             {
                 BuildingSlotButton clone = Instantiate(template, parent);
                 clone.name = $"Slot_{list.Count + 1}";
+                if (clone.TryGetComponent<TutorialTarget>(out var clonedTarget))
+                {
+                    clonedTarget.SetTargetId(TutorialTargetId.None);
+                }
                 list.Add(clone);
             }
             _slotButtons = list.ToArray();

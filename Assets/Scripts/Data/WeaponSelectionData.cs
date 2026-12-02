@@ -14,6 +14,7 @@ namespace Game.Data
         [SerializeField] private string _description = "Стреляет мощными болтами, пробивающими всех врагов и отталкивающими их на 1 клетку.";
         [SerializeField] private Sprite _icon;
         [SerializeField] private HeavyBallistaData _ballistaData;
+        [SerializeField] private CastleWeapon _weaponPrefab;
 
         [Title("Meta Unlock")]
         [SerializeField] private bool _unlockedByDefault = true;
@@ -24,10 +25,11 @@ namespace Game.Data
         public string Description => _description;
         public Sprite Icon => _icon;
         public HeavyBallistaData BallistaData => _ballistaData;
+        public CastleWeapon WeaponPrefab => _weaponPrefab;
         public bool UnlockedByDefault => _unlockedByDefault;
         public int DiamondCost => _diamondCost;
 
-        public void InitializeRuntime(string id, string name, string description, bool unlocked, int cost, HeavyBallistaData data = null)
+        public void InitializeRuntime(string id, string name, string description, bool unlocked, int cost, HeavyBallistaData data = null, CastleWeapon weaponPrefab = null)
         {
             _id = id;
             _weaponName = name;
@@ -35,6 +37,12 @@ namespace Game.Data
             _unlockedByDefault = unlocked;
             _diamondCost = cost;
             _ballistaData = data;
+            if (weaponPrefab != null) _weaponPrefab = weaponPrefab;
+        }
+
+        public void SetWeaponPrefab(CastleWeapon prefab)
+        {
+            _weaponPrefab = prefab;
         }
 
         public void SetIcon(Sprite icon)

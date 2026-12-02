@@ -1,13 +1,9 @@
 namespace Game.UI.Tutorial
 {
-    /// <summary>
-    /// Stable identifiers for HUD and context menu elements used by the future Tutorial system.
-    /// </summary>
     public enum TutorialTargetId
     {
         None = 0,
 
-        // Top Bar
         TopBar_CastleHP = 10,
         TopBar_Wallet = 11,
         TopBar_Wallet_Coins = 12,
@@ -19,7 +15,6 @@ namespace Game.UI.Tutorial
         TopBar_ShopButton = 18,
         TopBar_PauseButton = 19,
 
-        // Bottom Bar
         BottomBar_BuildingSlots = 30,
         BottomBar_BuildingSlot_0 = 31,
         BottomBar_BuildingSlot_1 = 32,
@@ -36,7 +31,6 @@ namespace Game.UI.Tutorial
 
         BottomBar_WeaponFireButton = 50,
 
-        // Building Context Menu
         ContextMenu_Panel = 60,
         ContextMenu_UpgradeBtn = 61,
         ContextMenu_MoveBtn = 62,

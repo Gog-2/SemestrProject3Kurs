@@ -22,22 +22,22 @@ namespace Game.UI.MainMenu
         [SerializeField] private Button _actionButton;
         [SerializeField] private TMP_Text _actionButtonText;
 
+        [Title("Weapon Cards Strip")]
+        [SerializeField] private Transform _cardsContainer;
+        [SerializeField] private SelectionCardView _cardPrefab;
+
+        private readonly List<SelectionCardView> _cards = new();
         private int _currentIndex = 0;
 
         public WeaponSelectionData SelectedWeapon => _allWeapons.Count > 0 ? _allWeapons[_currentIndex] : null;
 
         private void Awake()
         {
-            Debug.Assert(_prevButton != null, "[WeaponSelectionUI] _prevButton is not assigned!", this);
-            Debug.Assert(_nextButton != null, "[WeaponSelectionUI] _nextButton is not assigned!", this);
-            Debug.Assert(_actionButton != null, "[WeaponSelectionUI] _actionButton is not assigned!", this);
-            Debug.Assert(_nameText != null, "[WeaponSelectionUI] _nameText is not assigned!", this);
-            Debug.Assert(_descriptionText != null, "[WeaponSelectionUI] _descriptionText is not assigned!", this);
-            Debug.Assert(_actionButtonText != null, "[WeaponSelectionUI] _actionButtonText is not assigned!", this);
-
             _prevButton.onClick.AddListener(OnPrevClicked);
             _nextButton.onClick.AddListener(OnNextClicked);
             _actionButton.onClick.AddListener(OnActionClicked);
+
+            SelectionCardStripHelper.BuildCards(_cardsContainer, _cardPrefab, _allWeapons.Count, _cards, OnCardClicked);
         }
 
         private void OnEnable()
@@ -99,6 +99,42 @@ namespace Game.UI.MainMenu
             if (RunConfig.Instance != null && isUnlocked)
             {
                 RunConfig.Instance.SelectedWeapon = weapon;
+            }
+
+            RefreshCards();
+        }
+
+        private void RefreshCards()
+        {
+            string savedId = MetaSaveManager.Data?.SelectedWeaponId;
+            for (int i = 0; i < _cards.Count && i < _allWeapons.Count; i++)
+            {
+                WeaponSelectionData w = _allWeapons[i];
+                if (w == null) continue;
+                bool unlocked = MetaSaveManager.IsWeaponUnlocked(w.Id);
+                _cards[i].Render(
+                    w.Icon,
+                    w.WeaponName,
+                    string.Empty,
+                    unlocked,
+                    unlocked && savedId == w.Id,
+                    i == _currentIndex,
+                    w.DiamondCost);
+            }
+        }
+
+        private void OnCardClicked(int index)
+        {
+            if (index < 0 || index >= _allWeapons.Count) return;
+            _currentIndex = index;
+            WeaponSelectionData weapon = _allWeapons[index];
+            if (weapon != null && MetaSaveManager.IsWeaponUnlocked(weapon.Id))
+            {
+                SelectWeapon(weapon);
+            }
+            else
+            {
+                RefreshDisplay();
             }
         }
 

@@ -45,8 +45,14 @@ namespace Game.UI.Shop
         private readonly bool[] _bonusPurchased = new bool[2];
         private bool _isOpen;
         private bool _hasRolledAtLeastOnce;
+        private float _timeScaleBeforeShop = 1f;
+        private bool _hasPausedTime;
 
         public BuildingPoolConfig PoolConfig => _poolConfig;
+
+        public event Action ShopOpened;
+        public event Action ShopClosed;
+        public event Action ItemPurchased;
 
         public void InitializeReferences(
             BuildingPoolConfig poolConfig,
@@ -159,6 +165,8 @@ namespace Game.UI.Shop
 
         private void OnDisable()
         {
+            RestoreTimeScaleAfterShop();
+
             if (WaveController.Instance != null)
             {
                 WaveController.Instance.OnBuildingPhaseStarted -= OnBuildingPhaseStarted;
@@ -248,9 +256,19 @@ namespace Game.UI.Shop
                 RollNewPauseStock();
             }
 
+            if (!_isOpen)
+            {
+                _timeScaleBeforeShop = Time.timeScale > 0f
+                    ? Time.timeScale
+                    : (GameManager.Instance != null ? GameManager.Instance.GameSpeedMultiplier : 1f);
+                Time.timeScale = 0f;
+                _hasPausedTime = true;
+            }
+
             _isOpen = true;
             if (_shopPanelRoot != null) _shopPanelRoot.SetActive(true);
             RefreshUI();
+            ShopOpened?.Invoke();
         }
 
         public void CloseShop()
@@ -258,6 +276,26 @@ namespace Game.UI.Shop
             if (!_isOpen && (_shopPanelRoot == null || !_shopPanelRoot.activeSelf)) return;
             _isOpen = false;
             if (_shopPanelRoot != null) _shopPanelRoot.SetActive(false);
+            RestoreTimeScaleAfterShop();
+            ShopClosed?.Invoke();
+        }
+
+        private void RestoreTimeScaleAfterShop()
+        {
+            if (!_hasPausedTime) return;
+            _hasPausedTime = false;
+
+            if (GameManager.Instance != null)
+            {
+                if (GameManager.Instance.CurrentState == GameState.Playing)
+                {
+                    Time.timeScale = GameManager.Instance.GameSpeedMultiplier;
+                }
+            }
+            else
+            {
+                Time.timeScale = _timeScaleBeforeShop > 0f ? _timeScaleBeforeShop : 1f;
+            }
         }
 
         [Button]
@@ -318,9 +356,9 @@ namespace Game.UI.Shop
 
             BuildingManager.Instance.TryAddBlueprint(entry.Data, 1);
 
-            // Immediately replace purchased plan with a fresh unique blueprint (GIG-70)
             ReplaceBuildingOfferSlot(index);
             RefreshUI();
+            ItemPurchased?.Invoke();
             return true;
         }
 
@@ -368,6 +406,7 @@ namespace Game.UI.Shop
             _bonusPurchased[index] = true;
             RunProgressionManager.Instance?.ApplyShopBonusEffect(bonus.EffectType, bonus.Value, bonus.Title);
             RefreshUI();
+            ItemPurchased?.Invoke();
             return true;
         }
 

@@ -9,10 +9,6 @@ using Game.Units;
 
 namespace Game.UI.WorldHealthBars
 {
-    /// <summary>
-    /// Centralized, pooled manager that renders health bars underneath Enemies, Buildings, and AllyUnits.
-    /// Runs a single LateUpdate loop over tracked entities with zero per-frame allocations.
-    /// </summary>
     [DefaultExecutionOrder(50)]
     public class WorldHealthBarManager : MonoBehaviour
     {
@@ -41,6 +37,10 @@ namespace Game.UI.WorldHealthBars
             public Action<IDamageable> OnDestroyedHandler;
         }
 
+        [Title("Prefab & Pool")]
+        [SerializeField] private WorldHealthBarView _healthBarPrefab;
+        [SerializeField] private Transform _poolRoot;
+
         [Title("Display Settings")]
         [SerializeField] private HealthBarDisplayMode _displayMode = HealthBarDisplayMode.OnDamageTimer;
         [SerializeField] private float _hideAfterDamageSeconds = 4.0f;
@@ -54,7 +54,6 @@ namespace Game.UI.WorldHealthBars
         private readonly Dictionary<IDamageable, TrackedEntry> _trackedByDamageable = new(128);
         private readonly List<TrackedEntry> _trackedList = new(128);
         private readonly Stack<WorldHealthBarView> _viewPool = new(64);
-        private Transform _poolRoot;
 
         public HealthBarDisplayMode DisplayMode => _displayMode;
         public event Action<HealthBarDisplayMode> DisplayModeChanged;
@@ -68,8 +67,7 @@ namespace Game.UI.WorldHealthBars
             }
 
             Instance = this;
-            _poolRoot = new GameObject("WorldHealthBars_Pool").transform;
-            _poolRoot.SetParent(transform, false);
+            if (_poolRoot == null) _poolRoot = transform;
 
             if (PlayerPrefs.HasKey(PrefKeyDisplayMode))
             {
@@ -199,7 +197,6 @@ namespace Game.UI.WorldHealthBars
             int currentHP = entry.Damageable.CurrentHP;
             int maxHP = entry.Damageable.MaxHP;
 
-            // Show bar on damage or when damaged (ignore initial spawn full-HP notifications)
             if (currentHP < entry.LastHP || currentHP < maxHP)
             {
                 entry.HideTimer = _hideAfterDamageSeconds;
@@ -318,9 +315,7 @@ namespace Game.UI.WorldHealthBars
 
         private WorldHealthBarView CreateNewView()
         {
-            var go = new GameObject("WorldHealthBar");
-            go.transform.SetParent(_poolRoot, false);
-            var view = go.AddComponent<WorldHealthBarView>();
+            WorldHealthBarView view = Instantiate(_healthBarPrefab, _poolRoot);
             view.EnsureInitialized();
             return view;
         }
@@ -338,7 +333,13 @@ namespace Game.UI.WorldHealthBars
 
         private static float CalculateBottomOffset(MonoBehaviour behaviour, float fallback)
         {
-            var sr = behaviour.GetComponentInChildren<SpriteRenderer>();
+            SpriteRenderer sr = behaviour switch
+            {
+                Enemy e => e.SpriteRenderer,
+                Building b => b.SpriteRenderer,
+                AllyUnit u => u.SpriteRenderer,
+                _ => null
+            };
             if (sr != null && sr.sprite != null)
             {
                 float halfHeight = sr.bounds.extents.y;

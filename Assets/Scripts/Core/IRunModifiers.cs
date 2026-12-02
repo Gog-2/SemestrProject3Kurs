@@ -5,9 +5,6 @@ using Game.Upgrades;
 
 namespace Game.Core
 {
-    /// <summary>
-    /// Abstraction over run-level progression modifiers for buildings, units, weapons, and spells.
-    /// </summary>
     public interface IRunModifiers
     {
         KnightData ActiveKnight { get; }

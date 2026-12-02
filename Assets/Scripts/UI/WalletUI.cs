@@ -45,11 +45,6 @@ namespace Game.UI
         {
             if (Instance == null) Instance = this;
 
-            if (_wallet == null)
-            {
-                _wallet = PlayerWallet.Instance ?? FindAnyObjectByType<PlayerWallet>();
-            }
-
             if (_wallet != null)
             {
                 BindWallet(_wallet);
@@ -58,11 +53,6 @@ namespace Game.UI
 
         private void Start()
         {
-            if (_wallet == null)
-            {
-                _wallet = PlayerWallet.Instance ?? FindAnyObjectByType<PlayerWallet>();
-            }
-
             if (_wallet != null)
             {
                 BindWallet(_wallet);

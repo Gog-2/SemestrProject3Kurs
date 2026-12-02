@@ -21,6 +21,7 @@ namespace Game.Buildings
         }
 
         [Title("Support Spawner Config")]
+        [SerializeField] private SupportUnit _unitPrefab;
         [SerializeField] private SupportUnitKind _unitKind = SupportUnitKind.Priest;
         [SerializeField] private Sprite _unitSprite;
         [SerializeField] private Color _unitTint = new(0.95f, 0.9f, 0.45f, 1f);
@@ -97,9 +98,9 @@ namespace Game.Buildings
             if (_activeUnit != null && !_activeUnit.IsDead) return;
 
             SupportLevelConfig cfg = CurrentSupportStats;
-            var go = new GameObject($"{_unitKind}_{name}");
-            go.transform.position = transform.position + new Vector3(0.5f, 0f, 0f);
-            _activeUnit = go.AddComponent<SupportUnit>();
+            Vector3 spawnPos = transform.position + new Vector3(0.5f, 0f, 0f);
+            _activeUnit = Instantiate(_unitPrefab, spawnPos, Quaternion.identity);
+            _activeUnit.name = $"{_unitKind}_{name}";
             _activeUnit.Initialize(
                 _unitKind,
                 this,

@@ -17,8 +17,11 @@ namespace Game.Enemies
         [Title("Visuals")]
         [SerializeField] private SpriteRenderer _spriteRenderer;
         [SerializeField] private Transform _modelTransform;
+        [SerializeField] private CircleCollider2D _circleCollider;
         [SerializeField] private Color _damageFlashColor = Color.red;
         [SerializeField] private Vector3 _punchScaleStrength = new(0.1f, 0.1f, 0f);
+
+        public SpriteRenderer SpriteRenderer => _spriteRenderer;
 
         [Title("Debug")]
         [ShowInInspector, ReadOnly]
@@ -77,7 +80,6 @@ namespace Game.Enemies
 
         private Color _originalColor;
         private Sprite _defaultSprite;
-        private CircleCollider2D _circleCollider;
         private float _baseColliderRadius = 0.45f;
         private Tweener _flashTween;
         private Tweener _punchTween;
@@ -137,25 +139,12 @@ namespace Game.Enemies
                 gameObject.layer = enemyLayer;
             }
 
-            if (_modelTransform == null)
-            {
-                _modelTransform = transform;
-            }
-
-            Debug.Assert(_spriteRenderer != null, $"[{name}] _spriteRenderer is not assigned!", this);
             _originalColor = _spriteRenderer.color;
             _defaultSprite = _spriteRenderer.sprite;
             _spriteRenderer.sortingLayerName = "Enemies";
             _spriteRenderer.sortingOrder = 10;
 
-            if (_circleCollider == null)
-            {
-                _circleCollider = GetComponent<CircleCollider2D>();
-                if (_circleCollider != null)
-                {
-                    _baseColliderRadius = _circleCollider.radius;
-                }
-            }
+            _baseColliderRadius = _circleCollider.radius;
         }
 
         public void Initialize(EnemyData enemyData, GridFlowfield pathFlowfield, Castle targetCastle, GridMap map)
@@ -296,7 +285,6 @@ namespace Game.Enemies
         {
             Vector3 pos = transform.position;
 
-            // Priority 0: DecoySheep taunt within 3 cells (GIG-94 New Life spell)
             DecoySheep tauntSheep = FindNearestTauntSheep(pos);
             if (tauntSheep != null)
             {
@@ -306,7 +294,6 @@ namespace Game.Enemies
                 return true;
             }
 
-            // Priority 1: AllyUnits with available aggro slots (GIG-59 / GIG-64)
             AllyUnit allyTarget = ResolveAllyUnitTarget(pos);
             if (allyTarget != null)
             {
@@ -316,7 +303,6 @@ namespace Game.Enemies
                 return true;
             }
 
-            // Priority 2: Combat/Defense Buildings in 2 cells, locked until destroyed or knocked back (GIG-59)
             Building combatBuilding = ResolveCombatBuildingTarget(pos);
             if (combatBuilding != null)
             {
@@ -326,7 +312,6 @@ namespace Game.Enemies
                 return true;
             }
 
-            // Priority 3: Castle or Support/Economy building ONLY if blocking path (GIG-59)
             if (_hasCastleBounds && IsTargetValid(_castle))
             {
                 float sqrDistToCastle = _castleBounds.SqrDistance(pos);

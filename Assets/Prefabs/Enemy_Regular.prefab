@@ -172,5 +172,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Enemies.Enemy
   _spriteRenderer: {fileID: 1594268291575550762}
   _modelTransform: {fileID: 5631808813095765619}
+  _circleCollider: {fileID: 8323235850968632757}
   _damageFlashColor: {r: 1, g: 0, b: 0, a: 1}
   _punchScaleStrength: {x: 0.1, y: 0.1, z: 0}

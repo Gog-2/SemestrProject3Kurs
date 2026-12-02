@@ -30,10 +30,6 @@ namespace Game.Projectiles
 
         private void Awake()
         {
-            Debug.Assert(_spriteRenderer != null, "[Projectile] _spriteRenderer is not assigned!", this);
-            Debug.Assert(_collider != null, "[Projectile] _collider is not assigned!", this);
-            Debug.Assert(_rigidbody != null, "[Projectile] _rigidbody is not assigned!", this);
-
             _rigidbody.bodyType = RigidbodyType2D.Kinematic;
             _rigidbody.useFullKinematicContacts = true;
         }
@@ -118,7 +114,6 @@ namespace Game.Projectiles
 
             transform.position = spawnPosition;
 
-            // Rotate towards travel direction
             float angle = Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg;
             transform.rotation = Quaternion.Euler(0, 0, angle);
 
@@ -135,14 +130,12 @@ namespace Game.Projectiles
         {
             if (!_isAlive) return;
 
-            // Check if hit enemy
             if (collision.TryGetComponent<Enemy>(out var enemy))
             {
                 HandleHit(enemy);
             }
             else if (collision.TryGetComponent<IDamageable>(out var damageable))
             {
-                // Never hit player's own castle or buildings
                 if (damageable is Castle || damageable is Building) return;
 
                 HandleHit(damageable);

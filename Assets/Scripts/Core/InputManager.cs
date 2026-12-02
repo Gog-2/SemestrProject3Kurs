@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -27,14 +27,12 @@ namespace Game.Core
         private Sheme _sheme;
         private readonly List<(InputAction action, Action<InputAction.CallbackContext> handler)> _slotBindings = new(9);
 
-        // Touch tracking
         private bool _touchStartedOverUI;
         private Vector2 _touchStartPos;
         private float _touchStartTime;
         private bool _hasPanned;
         private float _touchPinchDelta;
 
-        // Events
         public event Action<Vector2> PrimaryClicked;
         public event Action SecondaryClicked;
         public event Action CancelPressed;
@@ -47,7 +45,6 @@ namespace Game.Core
         public event Action SkipPressed;
         public event Action<Vector2> TouchPanDelta;
 
-        // Properties
         public Vector2 MoveInput { get; private set; }
         public float ZoomDelta { get; private set; }
         public Vector2 PointerScreenPosition { get; private set; }
@@ -186,7 +183,6 @@ namespace Game.Core
 
         private void OnPrimaryActionPerformed(InputAction.CallbackContext context)
         {
-            // If primary action is triggered by mouse or gamepad (not touch gesture)
             if (Touch.activeTouches.Count == 0)
             {
                 Vector2 screenPos = _sheme != null ? _sheme.Player.PointerPosition.ReadValue<Vector2>() : PointerScreenPosition;
@@ -228,10 +224,8 @@ namespace Game.Core
         {
             if (_sheme == null) return;
 
-            // Move
             MoveInput = _sheme.Player.Move.ReadValue<Vector2>();
 
-            // Pointer position
             Vector2 ptr = _sheme.Player.PointerPosition.ReadValue<Vector2>();
             if (Touch.activeTouches.Count > 0)
             {
@@ -239,13 +233,11 @@ namespace Game.Core
             }
             PointerScreenPosition = ptr;
 
-            // Shift modifier
             IsShiftHeld = _sheme.Player.ShiftModifier.IsPressed();
 
-            // Zoom
             float scroll = _sheme.Player.Scroll.ReadValue<float>();
             ZoomDelta = scroll + _touchPinchDelta;
-            _touchPinchDelta = 0f; // Reset pinch delta after consumption
+            _touchPinchDelta = 0f;
         }
 
         private void HandleTouchGestures()
@@ -308,7 +300,6 @@ namespace Game.Core
                 Touch touch0 = touches[0];
                 Touch touch1 = touches[1];
 
-                // Pinch gesture
                 Vector2 prevPos0 = touch0.screenPosition - touch0.delta;
                 Vector2 prevPos1 = touch1.screenPosition - touch1.delta;
 
@@ -316,10 +307,8 @@ namespace Game.Core
                 float currDist = Vector2.Distance(touch0.screenPosition, touch1.screenPosition);
 
                 float deltaDist = currDist - prevDist;
-                // Pinch out (fingers apart) zooms in (negative zoom delta in camera controller's convention or positive)
-                // Note: Scroll action in Sheme: negative = scroll up (zoom in), positive = scroll down (zoom out)
                 _touchPinchDelta = -deltaDist * _pinchSensitivity;
-                _hasPanned = true; // Avoid accidental taps after pinch
+                _hasPanned = true;
             }
         }
 
@@ -353,7 +342,6 @@ namespace Game.Core
             return results.Count > 0;
         }
 
-        // Manual triggers for UI buttons (e.g. mobile HUD buttons)
         public void TriggerPause() => PausePressed?.Invoke();
         public void TriggerCancel() => CancelPressed?.Invoke();
         public void TriggerToggleAim() => ToggleAimPressed?.Invoke();

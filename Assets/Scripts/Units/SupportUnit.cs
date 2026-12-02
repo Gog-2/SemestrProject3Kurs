@@ -15,6 +15,8 @@ namespace Game.Units
 
     public class SupportUnit : MonoBehaviour, IDamageable
     {
+        [SerializeField] private SpriteRenderer _renderer;
+
         private SupportUnitKind _kind;
         private Building _homeBuilding;
         private Vector3 _homePosition;
@@ -26,8 +28,6 @@ namespace Game.Units
         private float _roamRadius;
         private float _moveSpeed = 2.4f;
         private float _timer;
-
-        private SpriteRenderer _renderer;
 
         public int CurrentHP => _currentHP;
         public int MaxHP => _maxHP;
@@ -64,7 +64,6 @@ namespace Game.Units
             _actionRange = Mathf.Max(0.75f, actionRange);
             _roamRadius = Mathf.Max(1f, roamRadius);
 
-            _renderer = gameObject.AddComponent<SpriteRenderer>();
             _renderer.sprite = unitSprite != null ? unitSprite : HazardZone.GetOrCreateCircleSprite();
             _renderer.color = tint;
             _renderer.sortingLayerName = "Enemies";
@@ -74,7 +73,6 @@ namespace Game.Units
 
         private void UpdateFlip(float dx)
         {
-            if (_renderer == null) return;
             if (dx > 0.05f) _renderer.flipX = false;
             else if (dx < -0.05f) _renderer.flipX = true;
         }

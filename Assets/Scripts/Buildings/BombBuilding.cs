@@ -11,7 +11,6 @@ namespace Game.Buildings
         private static readonly int[] s_edgeDamage = { 75, 150, 125, 250 };
         private static readonly float[] s_baseRadius = { 0.85f, 0.85f, 1.6f, 1.6f };
 
-        // GDD: Enemies do not target bombs and walk directly onto them
         public override float PathBreakCost => 0f;
         public override bool CanBeTargetedByEnemies => false;
 

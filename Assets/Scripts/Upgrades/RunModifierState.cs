@@ -4,9 +4,6 @@ using UnityEngine;
 
 namespace Game.Upgrades
 {
-    /// <summary>
-    /// Mutable run modifier state operated on by upgrade effect commands.
-    /// </summary>
     public sealed class RunModifierState
     {
         private readonly Func<Castle> _getCastle;

@@ -10,8 +10,15 @@ namespace Game.Projectiles
 
         [Title("Prefab Reference")]
         [SerializeField] private Projectile _projectilePrefab;
+        [SerializeField] private Projectile_Lobbed _lobbedProjectilePrefab;
+        [SerializeField] private HazardZone _hazardZonePrefab;
+        [SerializeField] private Game.Units.DecoySheep _decoySheepPrefab;
         [SerializeField, Min(5)] private int _defaultCapacity = 30;
         [SerializeField, Min(10)] private int _maxPoolSize = 150;
+
+        public Projectile_Lobbed LobbedProjectilePrefab => _lobbedProjectilePrefab;
+        public HazardZone HazardZonePrefab => _hazardZonePrefab;
+        public Game.Units.DecoySheep DecoySheepPrefab => _decoySheepPrefab;
 
         private IObjectPool<Projectile> _pool;
 
@@ -24,7 +31,6 @@ namespace Game.Projectiles
             }
 
             Instance = this;
-            Debug.Assert(_projectilePrefab != null, "[ProjectilePool] _projectilePrefab is not assigned!", this);
 
             _pool = new ObjectPool<Projectile>(
                 createFunc: CreateProjectile,

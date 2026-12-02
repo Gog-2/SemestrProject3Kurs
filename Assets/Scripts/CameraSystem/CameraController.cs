@@ -42,31 +42,7 @@ namespace Game.CameraSystem
 
         private void Awake()
         {
-            if (_targetCamera == null)
-            {
-                _targetCamera = GetComponent<Camera>();
-            }
-            if (_targetCamera == null)
-            {
-                _targetCamera = Camera.main;
-            }
-
-            if (_gridMap == null)
-            {
-                _gridMap = FindAnyObjectByType<GridMap>();
-            }
-
-            if (_initialTarget == null)
-            {
-                var castle = FindAnyObjectByType<Game.Buildings.Castle>();
-                if (castle != null)
-                {
-                    _initialTarget = castle.transform;
-                }
-            }
-
-            Debug.Assert(_targetCamera != null, "[CameraController] _targetCamera is not assigned!", this);
-            _targetZoom = _targetCamera != null ? _targetCamera.orthographicSize : 10f;
+            _targetZoom = _targetCamera.orthographicSize;
         }
 
         private void Start()
@@ -81,33 +57,7 @@ namespace Game.CameraSystem
         [Button]
         public void FocusOnTarget()
         {
-            if (_initialTarget == null)
-            {
-                var castle = FindAnyObjectByType<Game.Buildings.Castle>();
-                if (castle != null)
-                {
-                    _initialTarget = castle.transform;
-                }
-            }
-
-            if (_gridMap == null)
-            {
-                _gridMap = FindAnyObjectByType<GridMap>();
-            }
-
-            Vector3 targetPos;
-            if (_initialTarget != null)
-            {
-                targetPos = _initialTarget.position;
-            }
-            else if (_gridMap != null)
-            {
-                targetPos = _gridMap.Bounds.center;
-            }
-            else
-            {
-                targetPos = transform.position;
-            }
+            Vector3 targetPos = _initialTarget != null ? _initialTarget.position : _gridMap.Bounds.center;
             TeleportTo(targetPos);
         }
 
@@ -210,7 +160,6 @@ namespace Game.CameraSystem
                 return;
             }
 
-            // Convert screen delta to world delta
             Vector3 worldPosBefore = _targetCamera.ScreenToWorldPoint(new Vector3(0f, 0f, -_targetCamera.transform.position.z));
             Vector3 worldPosAfter = _targetCamera.ScreenToWorldPoint(new Vector3(screenDelta.x, screenDelta.y, -_targetCamera.transform.position.z));
             Vector3 worldDelta = worldPosAfter - worldPosBefore;
@@ -258,26 +207,12 @@ namespace Game.CameraSystem
 
         private void ClampPositionToBounds()
         {
-            if (_gridMap == null)
-            {
-                _gridMap = FindAnyObjectByType<GridMap>();
-            }
-
-            if (_targetCamera == null)
-            {
-                _targetCamera = GetComponent<Camera>();
-                if (_targetCamera == null) _targetCamera = Camera.main;
-            }
-
-            if (_gridMap == null || _targetCamera == null) return;
-
             Bounds bounds = _gridMap.Bounds;
             float camVertExtent = _targetCamera.orthographicSize;
             float camHorzExtent = camVertExtent * _targetCamera.aspect;
 
             Vector3 pos = transform.position;
 
-            // Allow extra margin when camera view exceeds map size so movement is not locked to center
             float paddingX = Mathf.Max(0f, camHorzExtent - bounds.size.x * 0.5f);
             float paddingY = Mathf.Max(0f, camVertExtent - bounds.size.y * 0.5f);
 

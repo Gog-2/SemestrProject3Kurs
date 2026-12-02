@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using Alchemy.Inspector;
 
@@ -22,8 +22,8 @@ namespace Game.Buildings
         [SerializeField] private bool _isDestructible = true;
 
         [Title("Economy")]
-        [SerializeField, Range(0f, 1f)] private float _placedSaleRefundRatio = 0.5f; // 50% per GDD
-        [SerializeField, Range(0f, 1f)] private float _unplacedSaleRefundRatio = 0.5f; // 50% per GDD & GIG-33/GIG-82
+        [SerializeField, Range(0f, 1f)] private float _placedSaleRefundRatio = 0.5f;
+        [SerializeField, Range(0f, 1f)] private float _unplacedSaleRefundRatio = 0.5f;
 
         [Title("Level Stats (1 to 4)")]
         [SerializeField]

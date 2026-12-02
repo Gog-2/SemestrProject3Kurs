@@ -1,16 +1,15 @@
 using System;
 using UnityEngine;
 using Alchemy.Inspector;
+using Game.Audio;
 using Game.Buildings;
-using Game.Enemies.Spawning;
+using Game.CameraSystem;
+using Game.Data;
 using Game.Environment;
-using Game.Loot;
-using Game.Pathfinding;
-using Game.Projectiles;
 using Game.Spells;
+using Game.Tutorial;
 using Game.UI;
 using Game.UI.WorldHealthBars;
-using Game.Units;
 using Game.WaveSystem;
 using Game.Weapons;
 
@@ -22,11 +21,31 @@ namespace Game.Core
         public static SceneBootstrapper Instance { get; private set; }
         public static event Action SceneBootstrapped;
 
+        [Title("Scene Systems")]
+        [SerializeField] private GameManager _gameManager;
+        [SerializeField] private PlayerWallet _wallet;
+        [SerializeField] private RunProgressionManager _progression;
+        [SerializeField] private BuildingManager _buildingManager;
+        [SerializeField] private Castle _castle;
+        [SerializeField] private GridMap _gridMap;
+        [SerializeField] private WaveController _waveController;
+        [SerializeField] private CastleWeapon _defaultWeapon;
+        [SerializeField] private SpellScrollManager _scrollManager;
+        [SerializeField] private WorldHealthBarManager _healthBarManager;
+        [SerializeField] private EnvironmentPropGenerator _environmentPropGenerator;
+        [SerializeField] private TutorialManager _tutorialManager;
+        [SerializeField] private GameAudioBridge _audioBridge;
+        [SerializeField] private CameraController _cameraController;
+
+        [Title("UI References")]
+        [SerializeField] private WalletUI _walletUI;
+        [SerializeField] private WaveTimerUI _waveTimerUI;
+        [SerializeField] private WeaponAimUI _weaponAimUI;
+        [SerializeField] private SpellPanelUI _spellPanelUI;
+        [SerializeField] private HUDControlBarUI _hudControlBarUI;
+
         [Title("Status")]
         [ShowInInspector, ReadOnly] public bool IsReady { get; private set; }
-
-        [Title("Settings")]
-        [SerializeField] private bool _logDetailedReport = true;
 
         private void Awake()
         {
@@ -42,8 +61,7 @@ namespace Game.Core
 
         private void Start()
         {
-            // Second pass in Start to catch any late-subscribing UI elements
-            FinalizeSetup();
+            _wallet.ForceRefresh();
         }
 
         private void OnDestroy()
@@ -58,254 +76,90 @@ namespace Game.Core
         {
             if (IsReady) return;
 
-            var log = new System.Text.StringBuilder();
-            log.AppendLine("[SceneBootstrapper] Initializing Scene Systems...");
+            ArenaData selectedArena = RunConfig.Instance != null ? RunConfig.Instance.SelectedArena : null;
 
-            // 1. Core Managers
-            var gameManager = GameManager.Instance ?? FindAnyObjectByType<GameManager>();
-            var wallet = PlayerWallet.Instance ?? FindAnyObjectByType<PlayerWallet>();
-            var progression = RunProgressionManager.Instance ?? FindAnyObjectByType<RunProgressionManager>();
-            var stats = RunStatistics.Instance ?? FindAnyObjectByType<RunStatistics>();
-            var buildingManager = FindAnyObjectByType<BuildingManager>();
-            var projectilePool = FindAnyObjectByType<ProjectilePool>();
-            var allyUnitPool = AllyUnitPool.Instance ?? FindAnyObjectByType<AllyUnitPool>();
-
-            // 2. World & Castle
-            var castle = Castle.Instance ?? FindAnyObjectByType<Castle>();
-            var gridMap = FindAnyObjectByType<GridMap>();
-            var flowfield = FindAnyObjectByType<GridFlowfield>();
-
-            // 3. Enemies & Waves
-            var waveController = FindAnyObjectByType<WaveController>();
-            var spawner = FindAnyObjectByType<EnemySpawner>();
-            var enemyPool = FindAnyObjectByType<EnemyPool>();
-            var lootDrop = FindAnyObjectByType<LootDropService>();
-
-            // 4. Combat & Weapons (GIG-85: Equip weapon selected in MainMenu)
-            CastleWeapon activeWeapon = ResolveSelectedCastleWeapon(castle, progression);
-            if (activeWeapon != null)
+            if (selectedArena != null)
             {
-                log.AppendLine($"[PASS] CastleWeapon active: {activeWeapon.GetType().Name} (Lv.{activeWeapon.CurrentLevel})");
+                Vector2Int castleCell = (Vector2Int)_gridMap.WorldToCell(_castle.transform.position);
+                _gridMap.GenerateFromArena(selectedArena, castleCell);
+
+                if (selectedArena.WaveConfigs != null && selectedArena.WaveConfigs.Count > 0)
+                {
+                    _waveController.SetWaveConfigs(selectedArena.WaveConfigs);
+                }
             }
 
-            // 5. Verification & Auto-Healing of Links
-            if (wallet != null)
+            CastleWeapon activeWeapon = ResolveSelectedCastleWeapon();
+
+            _wallet.ForceRefresh();
+            _buildingManager.RegisterPlacementValidator(MageTowerBuilding.CanPlaceMageTower);
+            _buildingManager.BindWeapon(activeWeapon);
+
+            _scrollManager.BindWeapon(activeWeapon);
+            _spellPanelUI.Bind(_scrollManager);
+            _hudControlBarUI.RefreshAll();
+
+            if (selectedArena != null)
             {
-                wallet.ForceRefresh();
-                log.AppendLine($"[PASS] PlayerWallet ready (Coins: {wallet.Coins}, Diamonds: {wallet.Diamonds})");
+                _environmentPropGenerator.ApplyArenaConfig(selectedArena, _gridMap, _castle);
             }
-            else
+            else if (!_environmentPropGenerator.HasGenerated)
             {
-                log.AppendLine("[WARN] PlayerWallet not found in scene!");
+                _environmentPropGenerator.Generate(_gridMap, _castle);
             }
 
-            if (castle != null)
-            {
-                log.AppendLine($"[PASS] Castle ready (HP: {castle.CurrentHP}/{castle.MaxHP})");
-            }
-            else
-            {
-                log.AppendLine("[WARN] Castle not found in scene!");
-            }
+            _tutorialManager.Initialize(_buildingManager, _waveController, activeWeapon, _scrollManager, _cameraController);
+            _audioBridge.Bind(selectedArena, _buildingManager, _waveController, activeWeapon, _scrollManager, _wallet, _gameManager);
 
-            if (waveController != null)
-            {
-                log.AppendLine($"[PASS] WaveController ready (State: {waveController.CurrentState}, Waves: {waveController.WaveConfigs.Count})");
-            }
-            else
-            {
-                log.AppendLine("[WARN] WaveController not found in scene!");
-            }
-
-            if (buildingManager != null)
-            {
-                buildingManager.RegisterPlacementValidator(MageTowerBuilding.CanPlaceMageTower);
-                buildingManager.BindWeapon(activeWeapon);
-                log.AppendLine("[PASS] BuildingManager ready (MageTower cap validator registered)");
-            }
-            else
-            {
-                log.AppendLine("[WARN] BuildingManager not found in scene!");
-            }
-
-            if (allyUnitPool != null)
-            {
-                log.AppendLine("[PASS] AllyUnitPool ready");
-            }
-            else
-            {
-                log.AppendLine("[WARN] AllyUnitPool not found in scene (will auto-create on first unit spawn)");
-            }
-
-            EnsureSpellSystems(log);
-            EnsureWorldHealthBars(log);
-            EnsureEnvironmentProps(gridMap, castle, log);
-
-            // 6. Refresh UI components
-            var walletUI = FindAnyObjectByType<WalletUI>(FindObjectsInactive.Include);
-            if (walletUI != null && wallet != null)
-            {
-                walletUI.BindWallet(wallet);
-            }
-
-            var waveTimerUI = FindAnyObjectByType<WaveTimerUI>(FindObjectsInactive.Include);
-            if (waveTimerUI != null && waveController != null)
-            {
-                waveTimerUI.BindWaveController(waveController);
-            }
-
-            var weaponAimUI = FindAnyObjectByType<WeaponAimUI>(FindObjectsInactive.Include);
-            if (weaponAimUI != null && activeWeapon != null)
-            {
-                weaponAimUI.BindWeapon(activeWeapon);
-            }
+            _walletUI.BindWallet(_wallet);
+            _waveTimerUI.BindWaveController(_waveController);
+            _weaponAimUI.BindWeapon(activeWeapon);
 
             IsReady = true;
-            log.AppendLine("[SceneBootstrapper] Scene Bootstrap Completed Successfully.");
-
-            if (_logDetailedReport)
-            {
-                Debug.Log(log.ToString());
-            }
-
             SceneBootstrapped?.Invoke();
         }
 
-        private void FinalizeSetup()
+        private CastleWeapon ResolveSelectedCastleWeapon()
         {
-            var wallet = PlayerWallet.Instance ?? FindAnyObjectByType<PlayerWallet>();
-            if (wallet != null)
-            {
-                wallet.ForceRefresh();
-            }
-        }
+            WeaponSelectionData selected = RunConfig.Instance != null ? RunConfig.Instance.SelectedWeapon : null;
 
-        private CastleWeapon ResolveSelectedCastleWeapon(Castle castle, RunProgressionManager progression)
-        {
-            CastleWeapon existing = FindAnyObjectByType<CastleWeapon>();
-            string selectedId = RunConfig.Instance != null && RunConfig.Instance.SelectedWeapon != null
-                ? RunConfig.Instance.SelectedWeapon.Id
-                : null;
-
-            if (string.IsNullOrEmpty(selectedId) || selectedId == GameConstants.DefaultWeaponId)
+            if (selected == null || selected.WeaponPrefab == null ||
+                (_defaultWeapon != null && _defaultWeapon.GetType() == selected.WeaponPrefab.GetType()))
             {
-                if (existing is HeavyBallista hb && RunConfig.Instance?.SelectedWeapon?.BallistaData != null)
+                if (_defaultWeapon is HeavyBallista hb && selected?.BallistaData != null)
                 {
-                    hb.Configure(RunConfig.Instance.SelectedWeapon.BallistaData);
+                    hb.Configure(selected.BallistaData);
                 }
-                existing?.SetModifiers(progression);
-                progression?.BindWeapon(existing);
-                return existing;
+                _defaultWeapon.SetModifiers(_progression);
+                _progression.BindWeapon(_defaultWeapon);
+                return _defaultWeapon;
             }
 
-            GameObject mountGo = existing != null
-                ? existing.gameObject
-                : (castle != null ? castle.gameObject : null);
-            if (mountGo == null) return existing;
-
-            if (existing != null)
+            Vector3 spawnPos = _defaultWeapon != null ? _defaultWeapon.transform.position : _castle.transform.position;
+            if (_defaultWeapon != null)
             {
-                existing.enabled = false;
-                Destroy(existing);
+                if (_defaultWeapon.gameObject != _castle.gameObject)
+                {
+                    _defaultWeapon.gameObject.SetActive(false);
+                    Destroy(_defaultWeapon.gameObject);
+                }
+                else
+                {
+                    _defaultWeapon.enabled = false;
+                    Destroy(_defaultWeapon);
+                }
             }
 
-            CastleWeapon spawned = selectedId switch
+            CastleWeapon spawned = Instantiate(selected.WeaponPrefab, spawnPos, Quaternion.identity, _castle.transform);
+            spawned.SetCastle(_castle);
+            if (spawned is HeavyBallista newHb && selected.BallistaData != null)
             {
-                "alchemical_mortar" => mountGo.AddComponent<AlchemicalMortar>(),
-                "tar_cannon" => mountGo.AddComponent<TarCannon>(),
-                "orthanc" => mountGo.AddComponent<OrthancTower>(),
-                "archer_volley" => mountGo.AddComponent<ArcherVolley>(),
-                _ => SpawnFallbackBallista(mountGo, selectedId)
-            };
-
-            if (spawned is HeavyBallista newHb && RunConfig.Instance?.SelectedWeapon?.BallistaData != null)
-            {
-                newHb.Configure(RunConfig.Instance.SelectedWeapon.BallistaData);
+                newHb.Configure(selected.BallistaData);
             }
 
-            spawned?.SetModifiers(progression);
-            progression?.BindWeapon(spawned);
+            spawned.SetModifiers(_progression);
+            _progression.BindWeapon(spawned);
             return spawned;
-        }
-
-        private static CastleWeapon SpawnFallbackBallista(GameObject mountGo, string unknownWeaponId)
-        {
-            Debug.LogWarning($"[SceneBootstrapper] Unknown weapon id='{unknownWeaponId}'. Falling back to HeavyBallista!");
-            return mountGo.AddComponent<HeavyBallista>();
-        }
-
-        private void EnsureSpellSystems(System.Text.StringBuilder log)
-        {
-            var scrollMgr = SpellScrollManager.Instance ?? FindAnyObjectByType<SpellScrollManager>();
-            if (scrollMgr == null)
-            {
-                Debug.LogWarning("[SceneBootstrapper] SpellScrollManager missing from scene! Auto-creating fallback component. Add it to the scene prefab.", this);
-                scrollMgr = gameObject.AddComponent<SpellScrollManager>();
-                log.AppendLine($"[WARN] SpellScrollManager auto-created (missing from scene prefab, max={scrollMgr.MaxScrolls})");
-            }
-            else
-            {
-                log.AppendLine($"[PASS] SpellScrollManager found (max={scrollMgr.MaxScrolls})");
-            }
-
-            var caster = FindAnyObjectByType<SpellCaster>();
-            if (caster == null)
-            {
-                Debug.LogWarning("[SceneBootstrapper] SpellCaster missing from scene! Auto-creating fallback component. Add it to the scene prefab.", this);
-                caster = gameObject.AddComponent<SpellCaster>();
-                log.AppendLine("[WARN] SpellCaster auto-created (missing from scene prefab)");
-            }
-            else
-            {
-                log.AppendLine("[PASS] SpellCaster found");
-            }
-
-            var panel = FindAnyObjectByType<SpellPanelUI>(FindObjectsInactive.Include);
-            if (panel != null && scrollMgr != null)
-            {
-                panel.Bind(scrollMgr);
-            }
-        }
-
-        private void EnsureWorldHealthBars(System.Text.StringBuilder log)
-        {
-            var healthBarMgr = WorldHealthBarManager.Instance ?? FindAnyObjectByType<WorldHealthBarManager>();
-            if (healthBarMgr == null)
-            {
-                healthBarMgr = gameObject.AddComponent<WorldHealthBarManager>();
-                log.AppendLine("[PASS] WorldHealthBarManager auto-created");
-            }
-            else
-            {
-                log.AppendLine("[PASS] WorldHealthBarManager found");
-            }
-
-            var controlBar = FindAnyObjectByType<HUDControlBarUI>(FindObjectsInactive.Include);
-            if (controlBar != null)
-            {
-                controlBar.RefreshAll();
-            }
-        }
-
-        private void EnsureEnvironmentProps(GridMap gridMap, Castle castle, System.Text.StringBuilder log)
-        {
-            var envGenerator = FindAnyObjectByType<EnvironmentPropGenerator>();
-            if (envGenerator == null)
-            {
-                var envGo = new GameObject("EnvironmentPropGenerator");
-                envGenerator = envGo.AddComponent<EnvironmentPropGenerator>();
-                log.AppendLine("[PASS] EnvironmentPropGenerator auto-created");
-            }
-            else
-            {
-                log.AppendLine("[PASS] EnvironmentPropGenerator found");
-            }
-
-            if (!envGenerator.HasGenerated)
-            {
-                envGenerator.Generate(gridMap, castle);
-                log.AppendLine("[PASS] Environment props (trees & fog) generated");
-            }
         }
     }
 }

@@ -22,10 +22,6 @@ namespace Game.Buildings
         protected override void Awake()
         {
             base.Awake();
-            Debug.Assert(_singleSprite != null, $"[{name}] _singleSprite is not assigned!", this);
-            Debug.Assert(_horizontalSprite != null, $"[{name}] _horizontalSprite is not assigned!", this);
-            Debug.Assert(_verticalSprite != null, $"[{name}] _verticalSprite is not assigned!", this);
-            Debug.Assert(_crossSprite != null, $"[{name}] _crossSprite is not assigned!", this);
         }
 
         protected override void OnPlaced()

@@ -6,9 +6,6 @@ using Game.UI.BuildingUI;
 
 namespace Game.Buildings
 {
-    /// <summary>
-    /// Handles building selection, context menu sync, upgrades, and placed building refunds.
-    /// </summary>
     public sealed class BuildingSelectionController
     {
         private readonly Dictionary<string, int> _globalLevels = new();
@@ -70,7 +67,6 @@ namespace Game.Buildings
             int refund = GetPlacedSellRefund(building);
             if (refund > 0)
             {
-                // Intentionally does NOT grant castle XP (GIG-17)
                 wallet?.AddCoins(refund);
             }
 

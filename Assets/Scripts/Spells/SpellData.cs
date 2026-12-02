@@ -17,7 +17,7 @@ namespace Game.Spells
     public struct SpellLevelStats
     {
         public int primaryDamage;
-        public float areaRadius; // 1.0 = 2x2, 1.5 = 3x3, 2.0 = 4x4, 2.5 = 5x5, 3.0 = 6x6
+        public float areaRadius;
         public float delaySeconds;
         public float durationSeconds;
         public float secondaryDps;

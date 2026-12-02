@@ -10,6 +10,8 @@ namespace Game.Units
     {
         public static readonly List<DecoySheep> ActiveSheep = new(16);
 
+        [SerializeField] private SpriteRenderer _renderer;
+
         private int _maxHP = 40;
         private int _currentHP = 40;
         private float _tauntRadius = 3f;
@@ -17,7 +19,6 @@ namespace Game.Units
         private Vector3 _origin;
         private Vector3 _wanderTarget;
         private float _wanderTimer;
-        private SpriteRenderer _renderer;
 
         public int CurrentHP => _currentHP;
         public int MaxHP => _maxHP;
@@ -45,9 +46,10 @@ namespace Game.Units
 
         public static DecoySheep Spawn(Vector3 worldPos, int hp = 40, float tauntRadius = 3f)
         {
-            var go = new GameObject("Polymorphed_Sheep");
-            go.transform.position = worldPos;
-            var sheep = go.AddComponent<DecoySheep>();
+            DecoySheep sheep = Instantiate(
+                ProjectilePool.Instance.DecoySheepPrefab,
+                worldPos,
+                Quaternion.identity);
             sheep.Initialize(worldPos, hp, tauntRadius);
             return sheep;
         }
@@ -60,7 +62,6 @@ namespace Game.Units
             _tauntRadius = Mathf.Max(1f, tauntRadius);
             _wanderTarget = origin;
 
-            _renderer = gameObject.AddComponent<SpriteRenderer>();
             if (s_sheepSprite != null)
             {
                 _renderer.sprite = s_sheepSprite;

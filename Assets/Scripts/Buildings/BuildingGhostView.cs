@@ -16,7 +16,6 @@ namespace Game.Buildings
 
         private void Awake()
         {
-            Debug.Assert(_spriteRenderer != null, "[BuildingGhostView] _spriteRenderer is not assigned!", this);
             _spriteRenderer.sortingLayerName = "Ghost";
             _spriteRenderer.sortingOrder = 25;
 
@@ -38,10 +37,9 @@ namespace Game.Buildings
             {
                 _spriteRenderer.sprite = data.Icon;
             }
-            else if (data.Prefab != null)
+            else if (data.Prefab != null && data.Prefab.TryGetComponent<Building>(out var prefabBuilding))
             {
-                var prefabSr = data.Prefab.GetComponentInChildren<SpriteRenderer>();
-                if (prefabSr != null) _spriteRenderer.sprite = prefabSr.sprite;
+                _spriteRenderer.sprite = prefabBuilding.SpriteRenderer.sprite;
             }
 
             _spriteRenderer.color = _validColor;

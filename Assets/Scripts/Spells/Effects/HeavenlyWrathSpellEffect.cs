@@ -34,7 +34,6 @@ namespace Game.Spells
                 }
             }
 
-            // Chain lightning to up to 3 nearby enemies within 3 cells beyond zone radius
             int chains = 0;
             float chainSqr = (stats.areaRadius + 3f) * (stats.areaRadius + 3f);
             for (int i = enemies.Count - 1; i >= 0 && chains < 3; i--)

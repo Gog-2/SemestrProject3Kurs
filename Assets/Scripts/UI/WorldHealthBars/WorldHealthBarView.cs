@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace Game.UI.WorldHealthBars
 {
-    /// <summary>
-    /// Lightweight SpriteRenderer-based world health bar positioned under an entity.
-    /// Avoids per-entity WorldSpace Canvas overhead and coroutine/UniTask allocations.
-    /// </summary>
     public class WorldHealthBarView : MonoBehaviour
     {
         private const float DefaultWidth = 0.96f;
@@ -51,34 +47,13 @@ namespace Game.UI.WorldHealthBars
             _barWidth = Mathf.Max(0.35f, width);
             Sprite pixel = GetWhitePixelSprite();
 
-            if (_backgroundRenderer == null)
-            {
-                var bgGo = new GameObject("Background");
-                bgGo.transform.SetParent(transform, false);
-                _backgroundRenderer = bgGo.AddComponent<SpriteRenderer>();
-            }
-
             _backgroundRenderer.sprite = pixel;
             _backgroundRenderer.sortingOrder = baseSortingOrder;
             _backgroundRenderer.transform.localPosition = Vector3.zero;
             _backgroundRenderer.transform.localScale = new Vector3(_barWidth + FramePaddingX, DefaultHeight + FramePaddingY, 1f);
 
-            if (_fillRenderer == null)
-            {
-                var fillGo = new GameObject("Fill");
-                fillGo.transform.SetParent(transform, false);
-                _fillRenderer = fillGo.AddComponent<SpriteRenderer>();
-            }
-
             _fillRenderer.sprite = pixel;
             _fillRenderer.sortingOrder = baseSortingOrder + 1;
-
-            if (_xpFillRenderer == null)
-            {
-                var xpGo = new GameObject("XpFill");
-                xpGo.transform.SetParent(transform, false);
-                _xpFillRenderer = xpGo.AddComponent<SpriteRenderer>();
-            }
 
             _xpFillRenderer.sprite = pixel;
             _xpFillRenderer.sortingOrder = baseSortingOrder + 1;
@@ -97,7 +72,6 @@ namespace Game.UI.WorldHealthBars
         public void SetFill(float ratio)
         {
             _currentRatio = Mathf.Clamp01(ratio);
-            if (_fillRenderer == null) return;
 
             float width = _barWidth * _currentRatio;
             _fillRenderer.transform.localScale = new Vector3(width, DefaultHeight, 1f);
@@ -106,7 +80,6 @@ namespace Game.UI.WorldHealthBars
 
         public void SetXpFill(float ratio, bool visible)
         {
-            if (_xpFillRenderer == null) return;
             _xpFillRenderer.gameObject.SetActive(visible);
             if (!visible) return;
 
@@ -126,26 +99,17 @@ namespace Game.UI.WorldHealthBars
 
         private void ApplyColors()
         {
-            if (_backgroundRenderer != null)
-            {
-                Color bg = _bgBaseColor;
-                bg.a *= _currentAlpha;
-                _backgroundRenderer.color = bg;
-            }
+            Color bg = _bgBaseColor;
+            bg.a *= _currentAlpha;
+            _backgroundRenderer.color = bg;
 
-            if (_fillRenderer != null)
-            {
-                Color fill = _fillBaseColor;
-                fill.a *= _currentAlpha;
-                _fillRenderer.color = fill;
-            }
+            Color fill = _fillBaseColor;
+            fill.a *= _currentAlpha;
+            _fillRenderer.color = fill;
 
-            if (_xpFillRenderer != null)
-            {
-                Color xp = _xpBaseColor;
-                xp.a *= _currentAlpha;
-                _xpFillRenderer.color = xp;
-            }
+            Color xp = _xpBaseColor;
+            xp.a *= _currentAlpha;
+            _xpFillRenderer.color = xp;
         }
     }
 }

@@ -17,6 +17,8 @@ namespace Game.Projectiles
 
     public class HazardZone : MonoBehaviour
     {
+        [SerializeField] private SpriteRenderer _renderer;
+
         private HazardKind _kind;
         private float _radius;
         private float _durationRemaining;
@@ -30,7 +32,6 @@ namespace Game.Projectiles
         private float _dotAccum;
         private bool _isActive;
 
-        private SpriteRenderer _renderer;
         private Action<Vector3> _skeletonSpawnCallback;
         private Action<Enemy> _enemyKilledCallback;
         private readonly Dictionary<Enemy, float> _iceExposure = new();
@@ -56,10 +57,11 @@ namespace Game.Projectiles
             Action<Vector3> onSpawnSkeleton = null,
             Action<Enemy> onEnemyKilledInside = null)
         {
-            var go = new GameObject($"HazardZone_{kind}");
-            go.transform.position = new Vector3(worldPosition.x, worldPosition.y, 0f);
-
-            var zone = go.AddComponent<HazardZone>();
+            HazardZone zone = Instantiate(
+                ProjectilePool.Instance.HazardZonePrefab,
+                new Vector3(worldPosition.x, worldPosition.y, 0f),
+                Quaternion.identity);
+            zone.name = $"HazardZone_{kind}";
             zone.Initialize(
                 kind,
                 radius,
@@ -103,7 +105,6 @@ namespace Game.Projectiles
             _dotAccum = 0f;
             _iceExposure.Clear();
 
-            _renderer = gameObject.AddComponent<SpriteRenderer>();
             _renderer.sprite = GetOrCreateCircleSprite();
             _renderer.color = color;
             _renderer.sortingLayerName = "Effects";

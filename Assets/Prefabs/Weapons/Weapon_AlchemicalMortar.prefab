@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8871381482333110964
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1752816787147494978}
+  - component: {fileID: 5952239890980914785}
+  m_Layer: 0
+  m_Name: Weapon_AlchemicalMortar
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1752816787147494978
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8871381482333110964}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5952239890980914785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8871381482333110964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7130cfc13b9c3b468437c7812ae238e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Weapons.AlchemicalMortar
+  _castle: {fileID: 0}
+  _turretVisual: {fileID: 0}
+  _currentLevel: 1
+  _cooldownTimer: 0
+  _levels:
+  - impactDamage: 24
+    splashRadius: 1.6
+    flightTimePerCell: 0.14
+    puddleDuration: 4
+    puddleDps: 8
+    cooldown: 5.5
+  - impactDamage: 36
+    splashRadius: 1.8
+    flightTimePerCell: 0.12
+    puddleDuration: 4.5
+    puddleDps: 10
+    cooldown: 4.5
+  - impactDamage: 52
+    splashRadius: 2
+    flightTimePerCell: 0.1
+    puddleDuration: 5
+    puddleDps: 13
+    cooldown: 3.8
+  - impactDamage: 75
+    splashRadius: 2.3
+    flightTimePerCell: 0.08
+    puddleDuration: 6
+    puddleDps: 16
+    cooldown: 3

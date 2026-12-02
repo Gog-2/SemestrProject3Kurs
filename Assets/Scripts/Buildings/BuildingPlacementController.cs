@@ -4,9 +4,6 @@ using Game.Core;
 
 namespace Game.Buildings
 {
-    /// <summary>
-    /// Handles building placement, relocation, grid validation, and ghost preview rendering.
-    /// </summary>
     public sealed class BuildingPlacementController
     {
         private readonly GridMap _gridMap;

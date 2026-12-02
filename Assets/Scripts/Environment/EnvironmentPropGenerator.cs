@@ -6,14 +6,11 @@ using Game.Core;
 
 namespace Game.Environment
 {
-    /// <summary>
-    /// Procedurally scatters decorative dark-fantasy trees and atmospheric edge fog
-    /// far from the castle without affecting GridMap occupancy or GridFlowfield pathfinding.
-    /// </summary>
     public class EnvironmentPropGenerator : MonoBehaviour
     {
         [Title("References")]
         [SerializeField] private GridMap _gridMap;
+        [SerializeField] private Castle _castle;
         [SerializeField] private Sprite[] _treeSprites;
 
         [Title("Tree Spawning")]
@@ -43,13 +40,7 @@ namespace Game.Environment
         [Button]
         public void Generate()
         {
-            if (_gridMap == null)
-            {
-                _gridMap = FindAnyObjectByType<GridMap>();
-            }
-
-            Castle castle = Castle.Instance != null ? Castle.Instance : FindAnyObjectByType<Castle>();
-            Generate(_gridMap, castle);
+            Generate(_gridMap, _castle);
         }
 
         public void Generate(GridMap gridMap, Castle castle)
@@ -70,6 +61,21 @@ namespace Game.Environment
             }
 
             HasGenerated = true;
+        }
+
+        public void ApplyArenaConfig(Game.Data.ArenaData arena, GridMap gridMap, Castle castle)
+        {
+            if (arena != null)
+            {
+                if (arena.PropSprites != null && arena.PropSprites.Length > 0)
+                {
+                    _treeSprites = arena.PropSprites;
+                }
+
+                _fogColor = arena.FogColor;
+            }
+
+            Generate(gridMap, castle);
         }
 
         [Button]
@@ -162,7 +168,6 @@ namespace Game.Environment
             Sprite fogSprite = GetOrCreateFogSprite();
             float edgeOffset = Mathf.Max(1.5f, _outerMargin * 0.6f);
 
-            // Top & Bottom edges
             float horizontalLength = mapBounds.size.x + edgeOffset * 2f;
             CreateFogEmitter(
                 "Fog_North",
@@ -176,7 +181,6 @@ namespace Game.Environment
                 new Vector3(horizontalLength, edgeOffset * 1.5f, 1f),
                 fogSprite);
 
-            // Left & Right edges
             float verticalLength = mapBounds.size.y + edgeOffset * 2f;
             CreateFogEmitter(
                 "Fog_West",
@@ -349,7 +353,6 @@ namespace Game.Environment
                     float dy = (y - half) * invRadius;
                     float dist = Mathf.Sqrt(dx * dx + dy * dy);
                     float falloff = Mathf.Clamp01(1f - dist);
-                    // Quantize alpha slightly for a subtle 16-bit pixel-art mist feel
                     float alpha = Mathf.Round(falloff * falloff * 6f) / 6f;
                     tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
                 }

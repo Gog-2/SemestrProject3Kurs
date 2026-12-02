@@ -18,6 +18,11 @@ namespace Game.Weapons
 
         protected IRunModifiers Modifiers => _modifiers ??= RunProgressionManager.Instance;
 
+        public void SetCastle(Castle castle)
+        {
+            _castle = castle;
+        }
+
         public void SetModifiers(IRunModifiers modifiers)
         {
             _modifiers = modifiers;
@@ -26,24 +31,19 @@ namespace Game.Weapons
         public int CurrentLevel => _currentLevel;
         public float CooldownTimer => _cooldownTimer;
         public abstract float MaxCooldown { get; }
-        public virtual float MaxRange => 0f; // 0 = unlimited range
+        public virtual float MaxRange => 0f;
         public virtual float AoERadius => 0.45f;
         public bool IsReady => _cooldownTimer <= 0f;
         public bool IsAiming { get; protected set; }
         public virtual Vector3 AimOrigin => transform.position;
 
-        public event Action<float, float> CooldownChanged; // current, max
+        public event Action<float, float> CooldownChanged;
         public event Action<bool> AimingToggled;
         public event Action Fired;
         public event Action<int> LevelChanged;
 
         protected virtual void Awake()
         {
-            if (_castle == null)
-            {
-                _castle = GetComponentInParent<Castle>();
-            }
-            Debug.Assert(_castle != null, $"[{name}] _castle is not assigned and not found in parents!", this);
         }
 
         protected virtual void Update()

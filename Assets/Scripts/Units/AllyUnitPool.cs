@@ -14,17 +14,6 @@ namespace Game.Units
 
         private IObjectPool<AllyUnit> _pool;
 
-        public static AllyUnitPool GetOrCreate()
-        {
-            if (Instance != null)
-            {
-                return Instance;
-            }
-
-            var poolGo = new GameObject("[Pool] AllyUnitPool");
-            return poolGo.AddComponent<AllyUnitPool>();
-        }
-
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -91,18 +80,7 @@ namespace Game.Units
 
         private AllyUnit CreateUnit()
         {
-            AllyUnit unit;
-            if (_prefab != null)
-            {
-                unit = Instantiate(_prefab, transform);
-            }
-            else
-            {
-                var go = new GameObject("AllyUnit");
-                go.transform.SetParent(transform, false);
-                unit = go.AddComponent<AllyUnit>();
-            }
-
+            AllyUnit unit = Instantiate(_prefab, transform);
             unit.gameObject.SetActive(false);
             return unit;
         }

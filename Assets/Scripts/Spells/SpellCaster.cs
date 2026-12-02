@@ -7,13 +7,19 @@ namespace Game.Spells
     public class SpellCaster : MonoBehaviour
     {
         [SerializeField] private Camera _mainCamera;
+        [SerializeField] private LineRenderer _previewCircle;
 
-        private LineRenderer _previewCircle;
         private Material _previewMaterial;
 
         private void Awake()
         {
-            if (_mainCamera == null) _mainCamera = Camera.main;
+            Shader shader = Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+            if (shader != null)
+            {
+                _previewMaterial = new Material(shader);
+                _previewCircle.material = _previewMaterial;
+            }
+            _previewCircle.enabled = false;
         }
 
         private void OnEnable()
@@ -110,32 +116,8 @@ namespace Game.Spells
             data.Effect.Cast(stats, dmgMult, targetWorldPos);
         }
 
-        private void EnsurePreviewCircle()
-        {
-            if (_previewCircle != null) return;
-
-            var go = new GameObject("SpellPreviewCircle");
-            go.transform.SetParent(transform, false);
-            _previewCircle = go.AddComponent<LineRenderer>();
-            _previewCircle.useWorldSpace = false;
-            _previewCircle.loop = true;
-            _previewCircle.positionCount = 36;
-            _previewCircle.startWidth = 0.06f;
-            _previewCircle.endWidth = 0.06f;
-            _previewCircle.sortingLayerName = "Effects";
-            _previewCircle.sortingOrder = 102;
-
-            Shader shader = Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
-            if (shader != null)
-            {
-                _previewMaterial = new Material(shader);
-                _previewCircle.material = _previewMaterial;
-            }
-        }
-
         private void UpdatePreviewCircle(Vector3 center, float radius, Color color)
         {
-            EnsurePreviewCircle();
             _previewCircle.enabled = true;
             _previewCircle.transform.position = center;
             _previewCircle.startColor = color;
@@ -151,10 +133,7 @@ namespace Game.Spells
 
         private void SetPreviewVisible(bool visible)
         {
-            if (_previewCircle != null)
-            {
-                _previewCircle.enabled = visible;
-            }
+            _previewCircle.enabled = visible;
         }
     }
 }

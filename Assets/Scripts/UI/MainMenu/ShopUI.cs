@@ -29,45 +29,31 @@ namespace Game.UI.MainMenu
         [SerializeField] private Button _knightsTabButton;
         [SerializeField] private Button _weaponsTabButton;
         [SerializeField] private Transform _itemsContainer;
+        [SerializeField] private ShopItemRowView _rowPrefab;
 
         [Title("Catalogs")]
         [SerializeField] private List<KnightData> _allKnights = new();
         [SerializeField] private List<WeaponSelectionData> _allWeapons = new();
 
         private ShopTab _currentTab = ShopTab.Bonuses;
-        private readonly List<GameObject> _spawnedRows = new();
+        private readonly List<ShopItemRowView> _spawnedRows = new();
 
         public ShopTab CurrentTab => _currentTab;
         public int RenderedItemCount => _spawnedRows.Count;
 
         private void Awake()
         {
-            Debug.Assert(_diamondBalanceText != null, "[ShopUI] _diamondBalanceText is not assigned!", this);
+            _backButton.onClick.RemoveListener(OnBackClicked);
+            _backButton.onClick.AddListener(OnBackClicked);
 
-            if (_backButton != null)
-            {
-                _backButton.onClick.RemoveListener(OnBackClicked);
-                _backButton.onClick.AddListener(OnBackClicked);
-            }
-
-            // Hide legacy prototype test diamonds button in production UI (GIG-29)
             if (_addTestDiamondsButton != null)
             {
                 _addTestDiamondsButton.gameObject.SetActive(false);
             }
 
-            if (_bonusesTabButton != null)
-            {
-                _bonusesTabButton.onClick.AddListener(() => SwitchTab(ShopTab.Bonuses));
-            }
-            if (_knightsTabButton != null)
-            {
-                _knightsTabButton.onClick.AddListener(() => SwitchTab(ShopTab.Knights));
-            }
-            if (_weaponsTabButton != null)
-            {
-                _weaponsTabButton.onClick.AddListener(() => SwitchTab(ShopTab.Weapons));
-            }
+            _bonusesTabButton.onClick.AddListener(() => SwitchTab(ShopTab.Bonuses));
+            _knightsTabButton.onClick.AddListener(() => SwitchTab(ShopTab.Knights));
+            _weaponsTabButton.onClick.AddListener(() => SwitchTab(ShopTab.Weapons));
         }
 
         private void OnEnable()
@@ -99,10 +85,7 @@ namespace Game.UI.MainMenu
 
         public void UpdateBalance()
         {
-            if (_diamondBalanceText != null)
-            {
-                _diamondBalanceText.text = $"Баланс: {MetaSaveManager.Data.Diamonds} алмазов";
-            }
+            _diamondBalanceText.text = $"Баланс: {MetaSaveManager.Data.Diamonds} алмазов";
         }
 
         public void RefreshAll()
@@ -117,8 +100,8 @@ namespace Game.UI.MainMenu
             {
                 if (_spawnedRows[i] != null)
                 {
-                    if (Application.isPlaying) Destroy(_spawnedRows[i]);
-                    else DestroyImmediate(_spawnedRows[i]);
+                    if (Application.isPlaying) Destroy(_spawnedRows[i].gameObject);
+                    else DestroyImmediate(_spawnedRows[i].gameObject);
                 }
             }
             _spawnedRows.Clear();
@@ -250,91 +233,14 @@ namespace Game.UI.MainMenu
 
         private void CreateRowWidget(string title, string description, string actionText, bool interactable, Action onClick)
         {
-            GameObject rowGo = new GameObject("ShopItemRow", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-            rowGo.transform.SetParent(_itemsContainer, false);
-
-            var bg = rowGo.GetComponent<Image>();
-            bg.color = new Color(0.15f, 0.17f, 0.22f, 0.92f);
-
-            var le = rowGo.GetComponent<LayoutElement>();
-            le.preferredHeight = 76f;
-            le.minHeight = 68f;
-            le.flexibleWidth = 1f;
-
-            var hlg = rowGo.AddComponent<HorizontalLayoutGroup>();
-            hlg.padding = new RectOffset(14, 14, 8, 8);
-            hlg.spacing = 12f;
-            hlg.childControlWidth = true;
-            hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = false;
-            hlg.childForceExpandHeight = true;
-
-            GameObject textCol = new GameObject("InfoCol", typeof(RectTransform), typeof(LayoutElement));
-            textCol.transform.SetParent(rowGo.transform, false);
-            var colLe = textCol.GetComponent<LayoutElement>();
-            colLe.flexibleWidth = 1f;
-            var vlg = textCol.AddComponent<VerticalLayoutGroup>();
-            vlg.spacing = 2f;
-            vlg.childControlWidth = true;
-            vlg.childControlHeight = true;
-            vlg.childForceExpandHeight = false;
-
-            TMP_Text titleTmp = CreateRowText(textCol.transform, "Title", title, 18, FontStyles.Bold, new Color(1f, 0.9f, 0.55f));
-            titleTmp.textWrappingMode = TextWrappingModes.Normal;
-
-            TMP_Text descTmp = CreateRowText(textCol.transform, "Desc", description, 13, FontStyles.Normal, new Color(0.85f, 0.87f, 0.92f));
-            descTmp.textWrappingMode = TextWrappingModes.Normal;
-
-            GameObject btnGo = new GameObject("ActionBtn", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
-            btnGo.transform.SetParent(rowGo.transform, false);
-            var btnLe = btnGo.GetComponent<LayoutElement>();
-            btnLe.preferredWidth = 135f;
-            btnLe.minWidth = 120f;
-
-            var btnImg = btnGo.GetComponent<Image>();
-            btnImg.color = interactable
-                ? new Color(0.22f, 0.62f, 0.3f, 1f)
-                : new Color(0.32f, 0.34f, 0.38f, 1f);
-
-            var btn = btnGo.GetComponent<Button>();
-            btn.interactable = interactable;
-            btn.onClick.AddListener(() => onClick?.Invoke());
-
-            TMP_Text btnTmp = CreateRowText(btnGo.transform, "Label", actionText, 15, FontStyles.Bold, Color.white);
-            btnTmp.alignment = TextAlignmentOptions.Center;
-            RectTransform btnTextRt = btnTmp.rectTransform;
-            btnTextRt.anchorMin = Vector2.zero;
-            btnTextRt.anchorMax = Vector2.one;
-            btnTextRt.offsetMin = Vector2.zero;
-            btnTextRt.offsetMax = Vector2.zero;
-
-            _spawnedRows.Add(rowGo);
-        }
-
-        private TMP_Text CreateRowText(Transform parent, string goName, string content, float fontSize, FontStyles style, Color color)
-        {
-            GameObject go = new GameObject(goName, typeof(RectTransform), typeof(TextMeshProUGUI));
-            go.transform.SetParent(parent, false);
-            var tmp = go.GetComponent<TextMeshProUGUI>();
-            if (_diamondBalanceText != null && _diamondBalanceText.font != null)
-            {
-                tmp.font = _diamondBalanceText.font;
-            }
-            tmp.text = content;
-            tmp.fontSize = fontSize;
-            tmp.fontStyle = style;
-            tmp.color = color;
-            tmp.raycastTarget = false;
-            return tmp;
+            ShopItemRowView row = Instantiate(_rowPrefab, _itemsContainer);
+            row.Setup(title, description, actionText, interactable, _diamondBalanceText.font, onClick);
+            _spawnedRows.Add(row);
         }
 
         private void OnBackClicked()
         {
-            if (_mainMenuManager == null)
-            {
-                _mainMenuManager = FindAnyObjectByType<MainMenuManager>();
-            }
-            _mainMenuManager?.OpenTitle();
+            _mainMenuManager.OpenTitle();
         }
 
         [Button, ContextMenu("Debug Add 50 Diamonds")]

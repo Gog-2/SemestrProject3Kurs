@@ -32,10 +32,14 @@ namespace Game.UI.BuildingUI
 
         [Title("Buttons")]
         [SerializeField] private Button _destroyButton;
+        [SerializeField] private PointerHoverRelay _destroyHoverRelay;
         [SerializeField] private TMP_Text _destroyButtonText;
         [SerializeField] private Button _moveButton;
         [SerializeField] private Button _upgradeButton;
         [SerializeField] private TMP_Text _upgradeButtonText;
+
+        [Title("References")]
+        [SerializeField] private Camera _mainCamera;
 
         [Title("Screen Positioning")]
         [SerializeField] private Vector2 _screenOffset = new(16f, 0f);
@@ -46,7 +50,6 @@ namespace Game.UI.BuildingUI
         [SerializeField] private float _slideOffsetX = 18f;
         [SerializeField] private Vector3 _collapsedScale = new(0.22f, 0.86f, 1f);
 
-        private Camera _mainCamera;
         private Building _currentBuilding;
         private Sequence _visibilitySequence;
         private float _currentSlideOffsetX;
@@ -83,14 +86,6 @@ namespace Game.UI.BuildingUI
 
         private void Awake()
         {
-            _mainCamera = Camera.main;
-
-            Debug.Assert(_canvasGroup != null, "[BuildingContextMenuUI] _canvasGroup is not assigned!", this);
-            Debug.Assert(_destroyButton != null, "[BuildingContextMenuUI] _destroyButton is not assigned!", this);
-            Debug.Assert(_moveButton != null, "[BuildingContextMenuUI] _moveButton is not assigned!", this);
-            Debug.Assert(_upgradeButton != null, "[BuildingContextMenuUI] _upgradeButton is not assigned!", this);
-            Debug.Assert(_menuRect != null, "[BuildingContextMenuUI] _menuRect is not assigned!", this);
-
             _canvasGroup.alpha = 0f;
             _canvasGroup.interactable = false;
             _canvasGroup.blocksRaycasts = false;
@@ -100,43 +95,17 @@ namespace Game.UI.BuildingUI
 
         private void BindButtons()
         {
-            if (_menuRect != null)
-            {
-                var panelTarget = _menuRect.GetComponent<TutorialTarget>() ?? _menuRect.gameObject.AddComponent<TutorialTarget>();
-                panelTarget.SetTargetId(TutorialTargetId.ContextMenu_Panel);
-            }
+            _destroyButton.onClick.RemoveListener(OnDestroyClicked);
+            _destroyButton.onClick.AddListener(OnDestroyClicked);
 
-            if (_destroyButton != null)
-            {
-                _destroyButton.onClick.RemoveListener(OnDestroyClicked);
-                _destroyButton.onClick.AddListener(OnDestroyClicked);
+            _destroyHoverRelay.Entered = OnDestroyHoverEnter;
+            _destroyHoverRelay.Exited = OnDestroyHoverExit;
 
-                var relay = _destroyButton.GetComponent<PointerHoverRelay>();
-                if (relay == null) relay = _destroyButton.gameObject.AddComponent<PointerHoverRelay>();
-                relay.Entered = OnDestroyHoverEnter;
-                relay.Exited = OnDestroyHoverExit;
+            _moveButton.onClick.RemoveListener(OnMoveClicked);
+            _moveButton.onClick.AddListener(OnMoveClicked);
 
-                var t = _destroyButton.GetComponent<TutorialTarget>() ?? _destroyButton.gameObject.AddComponent<TutorialTarget>();
-                t.SetTargetId(TutorialTargetId.ContextMenu_SellBtn);
-            }
-
-            if (_moveButton != null)
-            {
-                _moveButton.onClick.RemoveListener(OnMoveClicked);
-                _moveButton.onClick.AddListener(OnMoveClicked);
-
-                var t = _moveButton.GetComponent<TutorialTarget>() ?? _moveButton.gameObject.AddComponent<TutorialTarget>();
-                t.SetTargetId(TutorialTargetId.ContextMenu_MoveBtn);
-            }
-
-            if (_upgradeButton != null)
-            {
-                _upgradeButton.onClick.RemoveListener(OnUpgradeClicked);
-                _upgradeButton.onClick.AddListener(OnUpgradeClicked);
-
-                var t = _upgradeButton.GetComponent<TutorialTarget>() ?? _upgradeButton.gameObject.AddComponent<TutorialTarget>();
-                t.SetTargetId(TutorialTargetId.ContextMenu_UpgradeBtn);
-            }
+            _upgradeButton.onClick.RemoveListener(OnUpgradeClicked);
+            _upgradeButton.onClick.AddListener(OnUpgradeClicked);
         }
 
         private void Start()
@@ -180,9 +149,6 @@ namespace Game.UI.BuildingUI
         {
             if (_currentBuilding == null) return;
 
-            if (_mainCamera == null) _mainCamera = Camera.main;
-            if (_mainCamera == null) return;
-
             float halfExtentX = GetBuildingHalfWidthWorld(_currentBuilding);
             Vector3 centerWorld = _currentBuilding.transform.position;
             Vector3 rightEdgeScreen = _mainCamera.WorldToScreenPoint(centerWorld + new Vector3(halfExtentX, 0f, 0f));
@@ -220,7 +186,7 @@ namespace Game.UI.BuildingUI
 
         private static float GetBuildingHalfWidthWorld(Building building)
         {
-            var sr = building.GetComponentInChildren<SpriteRenderer>();
+            SpriteRenderer sr = building.SpriteRenderer;
             if (sr != null && sr.sprite != null && sr.bounds.extents.x > 0.1f)
             {
                 return sr.bounds.extents.x;
@@ -244,7 +210,7 @@ namespace Game.UI.BuildingUI
 
         public void Show()
         {
-            if (_panelRoot != null && _panelRoot != gameObject)
+            if (_panelRoot != gameObject)
             {
                 _panelRoot.SetActive(true);
             }
@@ -255,13 +221,9 @@ namespace Game.UI.BuildingUI
             _canvasGroup.interactable = true;
             _canvasGroup.blocksRaycasts = true;
 
-            // Start collapsed at the building's edge, then unfold outward smoothly
             _canvasGroup.alpha = 0f;
             _currentSlideOffsetX = -_slideOffsetX;
-            if (_menuRect != null)
-            {
-                _menuRect.localScale = _collapsedScale;
-            }
+            _menuRect.localScale = _collapsedScale;
 
             UpdateScreenPosition();
 
@@ -270,10 +232,7 @@ namespace Game.UI.BuildingUI
                 .SetLink(gameObject);
 
             _visibilitySequence.Join(_canvasGroup.DOFade(1f, _expandDuration * 0.75f).SetEase(Ease.OutQuad));
-            if (_menuRect != null)
-            {
-                _visibilitySequence.Join(_menuRect.DOScale(Vector3.one, _expandDuration).SetEase(Ease.OutBack));
-            }
+            _visibilitySequence.Join(_menuRect.DOScale(Vector3.one, _expandDuration).SetEase(Ease.OutBack));
             _visibilitySequence.Join(DOTween.To(
                 () => _currentSlideOffsetX,
                 x =>
@@ -295,10 +254,10 @@ namespace Game.UI.BuildingUI
             _canvasGroup.interactable = false;
             _canvasGroup.blocksRaycasts = false;
 
-            if (!gameObject.activeInHierarchy || (_panelRoot != null && !_panelRoot.activeSelf))
+            if (!gameObject.activeInHierarchy || !_panelRoot.activeSelf)
             {
                 _canvasGroup.alpha = 0f;
-                if (_panelRoot != null && _panelRoot != gameObject) _panelRoot.SetActive(false);
+                if (_panelRoot != gameObject) _panelRoot.SetActive(false);
                 return;
             }
 
@@ -307,10 +266,7 @@ namespace Game.UI.BuildingUI
                 .SetLink(gameObject);
 
             _visibilitySequence.Join(_canvasGroup.DOFade(0f, _collapseDuration).SetEase(Ease.InQuad));
-            if (_menuRect != null)
-            {
-                _visibilitySequence.Join(_menuRect.DOScale(_collapsedScale, _collapseDuration).SetEase(Ease.InBack));
-            }
+            _visibilitySequence.Join(_menuRect.DOScale(_collapsedScale, _collapseDuration).SetEase(Ease.InBack));
             _visibilitySequence.Join(DOTween.To(
                 () => _currentSlideOffsetX,
                 x =>
@@ -323,7 +279,7 @@ namespace Game.UI.BuildingUI
 
             _visibilitySequence.OnComplete(() =>
             {
-                if (_panelRoot != null && _panelRoot != gameObject)
+                if (_panelRoot != gameObject)
                 {
                     _panelRoot.SetActive(false);
                 }
@@ -335,54 +291,38 @@ namespace Game.UI.BuildingUI
             if (_currentBuilding == null) return;
 
             string displayName = _currentBuilding.Data != null ? _currentBuilding.Data.DisplayName : "Постройка";
-            if (_titleText != null)
+            _titleText.text = $"{displayName} (Ур. {_currentBuilding.CurrentLevel})";
+            _hpText.text = $"HP: {_currentBuilding.CurrentHP}/{_currentBuilding.MaxHP}";
+
+            int req = _currentBuilding.NextLevelCombatXpRequirement;
+            if (_currentBuilding.IsCombatXpReady)
             {
-                _titleText.text = $"{displayName} (Ур. {_currentBuilding.CurrentLevel})";
+                _combatXpText.text = "Опыт: ГОТОВО (-25% и лечение)";
+            }
+            else if (req > 0)
+            {
+                _combatXpText.text = $"Боевой опыт: {_currentBuilding.CombatXP}/{req}";
+            }
+            else
+            {
+                _combatXpText.text = $"Боевой опыт: {_currentBuilding.CombatXP}";
             }
 
-            if (_hpText != null)
-            {
-                _hpText.text = $"HP: {_currentBuilding.CurrentHP}/{_currentBuilding.MaxHP}";
-            }
+            int refund = BuildingManager.Instance != null
+                ? BuildingManager.Instance.GetPlacedSellRefund(_currentBuilding)
+                : 0;
+            _destroyButtonText.text = $"Снести [Q] (+{refund} м.)";
 
-            if (_combatXpText != null)
+            if (_currentBuilding.CanUpgrade(out int upgradeCost))
             {
-                int req = _currentBuilding.NextLevelCombatXpRequirement;
-                if (_currentBuilding.IsCombatXpReady)
-                {
-                    _combatXpText.text = "Опыт: ГОТОВО (-25% и лечение)";
-                }
-                else if (req > 0)
-                {
-                    _combatXpText.text = $"Боевой опыт: {_currentBuilding.CombatXP}/{req}";
-                }
-                else
-                {
-                    _combatXpText.text = $"Боевой опыт: {_currentBuilding.CombatXP}";
-                }
+                _upgradeButton.interactable = true;
+                string badge = _currentBuilding.IsCombatXpReady ? " ★" : "";
+                _upgradeButtonText.text = $"Улучшить [C] ({upgradeCost} м.){badge}";
             }
-
-            if (_destroyButtonText != null)
+            else
             {
-                int refund = BuildingManager.Instance != null
-                    ? BuildingManager.Instance.GetPlacedSellRefund(_currentBuilding)
-                    : 0;
-                _destroyButtonText.text = $"Снести [Q] (+{refund} м.)";
-            }
-
-            if (_upgradeButton != null && _upgradeButtonText != null)
-            {
-                if (_currentBuilding.CanUpgrade(out int upgradeCost))
-                {
-                    _upgradeButton.interactable = true;
-                    string badge = _currentBuilding.IsCombatXpReady ? " ★" : "";
-                    _upgradeButtonText.text = $"Улучшить [C] ({upgradeCost} м.){badge}";
-                }
-                else
-                {
-                    _upgradeButton.interactable = false;
-                    _upgradeButtonText.text = "МАКС. УРОВЕНЬ";
-                }
+                _upgradeButton.interactable = false;
+                _upgradeButtonText.text = "МАКС. УРОВЕНЬ";
             }
         }
 

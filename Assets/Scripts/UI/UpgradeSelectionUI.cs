@@ -46,16 +46,13 @@ namespace Game.UI
 
         private void Awake()
         {
-            if (_panelRoot != null)
-            {
-                _panelRoot.SetActive(false);
-            }
+            _panelRoot.SetActive(false);
 
-            if (_skipButton != null)
-            {
-                _skipButton.onClick.RemoveListener(OnSkipClicked);
-                _skipButton.onClick.AddListener(OnSkipClicked);
-            }
+            _skipButton.onClick.RemoveListener(OnSkipClicked);
+            _skipButton.onClick.AddListener(OnSkipClicked);
+
+            _chestButton.onClick.RemoveListener(OnChestOrRouletteClicked);
+            _chestButton.onClick.AddListener(OnChestOrRouletteClicked);
         }
 
         private void OnEnable()
@@ -128,15 +125,11 @@ namespace Game.UI
             if (upgrades == null || upgrades.Count == 0) return;
 
             _pendingChoices = upgrades;
-            EnsureChestStageExists();
             OpenModalContainer();
 
             _stage = SelectionStage.ChestWaitingClick;
             SetStageVisibility(showChest: true, showCards: false);
-            if (_chestPromptText != null)
-            {
-                _chestPromptText.text = "НАГРАДА ЗАМКА!\n<size=70%>Нажмите на сундук, чтобы открыть</size>";
-            }
+            _chestPromptText.text = "НАГРАДА ЗАМКА!\n<size=70%>Нажмите на сундук, чтобы открыть</size>";
         }
 
         public void ShowSelection(List<UpgradeData> upgrades)
@@ -150,7 +143,7 @@ namespace Game.UI
 
         private void OpenModalContainer()
         {
-            if (_panelRoot != null) _panelRoot.SetActive(true);
+            _panelRoot.SetActive(true);
 
             if (GameManager.Instance != null)
             {
@@ -159,87 +152,20 @@ namespace Game.UI
 
             Time.timeScale = 0f;
 
-            if (_canvasGroup != null)
-            {
-                _canvasGroup.alpha = 0f;
-                _canvasGroup.interactable = true;
-                _canvasGroup.blocksRaycasts = true;
-                _fadeTween?.Kill();
-                _fadeTween = _canvasGroup.DOFade(1f, _fadeDuration)
-                    .SetUpdate(true)
-                    .SetLink(gameObject);
-            }
-        }
-
-        private void EnsureChestStageExists()
-        {
-            if (_chestButton != null && _chestStageRoot != null)
-            {
-                _chestButton.onClick.RemoveListener(OnChestOrRouletteClicked);
-                _chestButton.onClick.AddListener(OnChestOrRouletteClicked);
-                return;
-            }
-
-            Transform parent = _panelRoot != null ? _panelRoot.transform : transform;
-
-            var chestGo = new GameObject("ChestRewardStage", typeof(RectTransform), typeof(Image), typeof(Button));
-            chestGo.transform.SetParent(parent, false);
-            var rt = chestGo.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.5f, 0.5f);
-            rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(440f, 220f);
-            rt.anchoredPosition = Vector2.zero;
-
-            var bg = chestGo.GetComponent<Image>();
-            bg.color = new Color(0.28f, 0.18f, 0.08f, 0.96f);
-
-            _chestButton = chestGo.GetComponent<Button>();
-            _chestButton.onClick.AddListener(OnChestOrRouletteClicked);
-
-            var textGo = new GameObject("PromptText", typeof(RectTransform));
-            textGo.transform.SetParent(chestGo.transform, false);
-            var textRt = textGo.GetComponent<RectTransform>();
-            textRt.anchorMin = Vector2.zero;
-            textRt.anchorMax = Vector2.one;
-            textRt.offsetMin = new Vector2(18f, 18f);
-            textRt.offsetMax = new Vector2(-18f, -18f);
-
-            var tmp = textGo.AddComponent<TextMeshProUGUI>();
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.fontSize = 28f;
-            tmp.fontStyle = FontStyles.Bold;
-            tmp.color = new Color(1f, 0.88f, 0.35f, 1f);
-            if (_skipButton != null)
-            {
-                var skipTmp = _skipButton.GetComponentInChildren<TMP_Text>();
-                if (skipTmp != null && skipTmp.font != null) tmp.font = skipTmp.font;
-            }
-
-            _chestPromptText = tmp;
-            _chestStageRoot = chestGo;
+            _canvasGroup.alpha = 0f;
+            _canvasGroup.interactable = true;
+            _canvasGroup.blocksRaycasts = true;
+            _fadeTween?.Kill();
+            _fadeTween = _canvasGroup.DOFade(1f, _fadeDuration)
+                .SetUpdate(true)
+                .SetLink(gameObject);
         }
 
         private void SetStageVisibility(bool showChest, bool showCards)
         {
-            if (_chestStageRoot != null) _chestStageRoot.SetActive(showChest);
-
-            if (_cardsStageRoot != null)
-            {
-                _cardsStageRoot.SetActive(showCards);
-            }
-            else
-            {
-                for (int i = 0; i < _cards.Length; i++)
-                {
-                    if (_cards[i] != null) _cards[i].gameObject.SetActive(showCards);
-                }
-            }
-
-            if (_skipButton != null)
-            {
-                _skipButton.gameObject.SetActive(showCards);
-            }
+            _chestStageRoot.SetActive(showChest);
+            _cardsStageRoot.SetActive(showCards);
+            _skipButton.gameObject.SetActive(showCards);
         }
 
         private void OnChestOrRouletteClicked()
@@ -259,10 +185,7 @@ namespace Game.UI
             _stage = SelectionStage.RouletteSpinning;
             StopRoulette();
 
-            if (_chestStageRoot != null)
-            {
-                _chestStageRoot.transform.DOPunchScale(Vector3.one * 0.1f, 0.2f, 6, 1f).SetUpdate(true);
-            }
+            _chestStageRoot.transform.DOPunchScale(Vector3.one * 0.1f, 0.2f, 6, 1f).SetUpdate(true);
 
             _rouletteCoroutine = StartCoroutine(RouletteSpinRoutine());
         }
@@ -281,7 +204,7 @@ namespace Game.UI
                 elapsed += Time.unscaledDeltaTime;
                 tick -= Time.unscaledDeltaTime;
 
-                if (tick <= 0f && pool != null && pool.Count > 0 && _chestPromptText != null)
+                if (tick <= 0f && pool != null && pool.Count > 0)
                 {
                     tick = 0.08f;
                     UpgradeData sample = pool[UnityEngine.Random.Range(0, pool.Count)];
@@ -365,25 +288,17 @@ namespace Game.UI
                 GameManager.Instance.SetState(GameState.Playing);
             }
 
-            if (_canvasGroup != null)
-            {
-                _canvasGroup.interactable = false;
-                _canvasGroup.blocksRaycasts = false;
-                _fadeTween?.Kill();
-                _fadeTween = _canvasGroup.DOFade(0f, _fadeDuration)
-                    .SetUpdate(true)
-                    .SetLink(gameObject)
-                    .OnComplete(() =>
-                    {
-                        if (_panelRoot != null) _panelRoot.SetActive(false);
-                        PresentQueuedIfAny();
-                    });
-            }
-            else
-            {
-                if (_panelRoot != null) _panelRoot.SetActive(false);
-                PresentQueuedIfAny();
-            }
+            _canvasGroup.interactable = false;
+            _canvasGroup.blocksRaycasts = false;
+            _fadeTween?.Kill();
+            _fadeTween = _canvasGroup.DOFade(0f, _fadeDuration)
+                .SetUpdate(true)
+                .SetLink(gameObject)
+                .OnComplete(() =>
+                {
+                    _panelRoot.SetActive(false);
+                    PresentQueuedIfAny();
+                });
         }
 
         private static void PresentQueuedIfAny()

@@ -94,7 +94,6 @@ namespace Game.Buildings
             List<BuildingPoolEntry> rolled = RollBuildingOffers(1, castleLevel, knight, activeOfferDatas);
             if (rolled.Count > 0) return rolled[0];
 
-            // Fallback if pool has fewer unique buildings than 4: allow repeats from matching pool
             rolled = RollBuildingOffers(1, castleLevel, knight, null);
             return rolled.Count > 0 ? rolled[0] : null;
         }

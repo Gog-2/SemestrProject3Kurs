@@ -6,9 +6,6 @@ using Game.Data;
 
 namespace Game.Buildings
 {
-    /// <summary>
-    /// Manages blueprint slot inventory, stack limits, and slot-level refunds.
-    /// </summary>
     public sealed class BuildingSlotInventory
     {
         private readonly List<BuildingSlotEntry> _entries = new();
@@ -97,7 +94,6 @@ namespace Game.Buildings
             if (slotIndex < 0 || slotIndex >= _entries.Count) return 0;
             BuildingData data = _entries[slotIndex].Data;
             if (data == null) return 0;
-            // Match half-price shop blueprint fee so selling cannot yield infinite gold.
             return Mathf.Max(1, Mathf.RoundToInt(data.GetStats(1).cost * 0.5f * data.UnplacedSaleRefundRatio));
         }
 

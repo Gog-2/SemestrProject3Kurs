@@ -32,11 +32,6 @@ namespace Game.UI
 
         private void Awake()
         {
-            Debug.Assert(_canvasGroup != null, "[PauseUI] _canvasGroup is not assigned!", this);
-            Debug.Assert(_resumeButton != null, "[PauseUI] _resumeButton is not assigned!", this);
-            Debug.Assert(_restartButton != null, "[PauseUI] _restartButton is not assigned!", this);
-            Debug.Assert(_mainMenuButton != null, "[PauseUI] _mainMenuButton is not assigned!", this);
-
             _canvasGroup.alpha = 0f;
             _canvasGroup.interactable = false;
             _canvasGroup.blocksRaycasts = false;

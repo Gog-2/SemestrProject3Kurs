@@ -32,7 +32,7 @@ namespace Game.UI
 
         private void Awake()
         {
-            if (_fillImage != null) _originalFillColor = _fillImage.color;
+            _originalFillColor = _fillImage.color;
         }
 
         private void OnEnable()
@@ -42,16 +42,6 @@ namespace Game.UI
                 _castle.HealthChanged -= OnHealthChanged;
                 _castle.HealthChanged += OnHealthChanged;
                 UpdateVisualsInstant();
-            }
-        }
-
-        private void Start()
-        {
-            if (_castle == null)
-            {
-                Debug.LogError($"[{nameof(CastleHealthBar)}] '_castle' is not assigned in Inspector!", this);
-                enabled = false;
-                return;
             }
         }
 
@@ -66,13 +56,12 @@ namespace Game.UI
 
         private void UpdateVisualsInstant()
         {
-            if (_castle == null) return;
             _currentDisplayedHP = _castle.CurrentHP;
             float initialFill = _castle.MaxHP > 0 ? (float)_castle.CurrentHP / _castle.MaxHP : 0f;
 
-            if (_fillImage != null) _fillImage.fillAmount = initialFill;
-            if (_damageTrailImage != null) _damageTrailImage.fillAmount = initialFill;
-            if (_hpText != null) _hpText.text = $"{_currentDisplayedHP} / {_castle.MaxHP}";
+            _fillImage.fillAmount = initialFill;
+            _damageTrailImage.fillAmount = initialFill;
+            _hpText.text = $"{_currentDisplayedHP} / {_castle.MaxHP}";
         }
 
         private void OnHealthChanged(IDamageable damageable)

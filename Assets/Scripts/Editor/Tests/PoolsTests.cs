@@ -91,8 +91,15 @@ namespace Game.Editor.Tests
         [Test]
         public void AllyUnitPool_SpawnAndRelease_ReusesUnitAndRestoresPooledState()
         {
+            GameObject allyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/AllyUnit.prefab");
+            Assert.NotNull(allyPrefab, "Missing Assets/Prefabs/AllyUnit.prefab");
+
             _allyPoolGo = new GameObject("Test_AllyUnitPool") { hideFlags = HideFlags.HideAndDontSave };
             _allyPool = _allyPoolGo.AddComponent<AllyUnitPool>();
+
+            var allySo = new SerializedObject(_allyPool);
+            allySo.FindProperty("_prefab").objectReferenceValue = allyPrefab.GetComponent<AllyUnit>();
+            allySo.ApplyModifiedPropertiesWithoutUndo();
 
             AllyUnit first = _allyPool.Spawn(Vector3.zero, "KnightGuard");
             Assert.NotNull(first);

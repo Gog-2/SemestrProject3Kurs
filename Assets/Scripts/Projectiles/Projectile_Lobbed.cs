@@ -7,6 +7,8 @@ namespace Game.Projectiles
 {
     public class Projectile_Lobbed : MonoBehaviour
     {
+        [SerializeField] private SpriteRenderer _renderer;
+
         private Vector3 _startPos;
         private Vector3 _targetPos;
         private float _duration;
@@ -19,8 +21,6 @@ namespace Game.Projectiles
         private bool _singleTargetImpact;
         private Action<Vector3> _onImpactCallback;
         private bool _isAlive;
-
-        private SpriteRenderer _renderer;
 
         public static Projectile_Lobbed Spawn(
             Vector3 origin,
@@ -37,10 +37,10 @@ namespace Game.Projectiles
             bool singleTargetImpact = false,
             Action<Vector3> onImpact = null)
         {
-            var go = new GameObject("Projectile_Lobbed");
-            go.transform.position = origin;
-
-            var proj = go.AddComponent<Projectile_Lobbed>();
+            Projectile_Lobbed proj = Instantiate(
+                ProjectilePool.Instance.LobbedProjectilePrefab,
+                origin,
+                Quaternion.identity);
             proj.Initialize(
                 origin,
                 targetWorldPos,
@@ -85,7 +85,6 @@ namespace Game.Projectiles
             _singleTargetImpact = singleTargetImpact;
             _onImpactCallback = onImpact;
 
-            _renderer = gameObject.AddComponent<SpriteRenderer>();
             _renderer.sprite = sprite != null ? sprite : HazardZone.GetOrCreateCircleSprite();
             _renderer.color = tint;
             _renderer.sortingLayerName = "Projectiles";

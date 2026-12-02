@@ -33,10 +33,6 @@ namespace Game.UI
 
         private void Awake()
         {
-            Debug.Assert(_canvasGroup != null, "[GameOverUI] _canvasGroup is not assigned!", this);
-            Debug.Assert(_restartButton != null, "[GameOverUI] _restartButton is not assigned!", this);
-            Debug.Assert(_mainMenuButton != null, "[GameOverUI] _mainMenuButton is not assigned!", this);
-
             _canvasGroup.alpha = 0f;
             _canvasGroup.interactable = false;
             _canvasGroup.blocksRaycasts = false;

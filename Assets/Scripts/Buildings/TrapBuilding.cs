@@ -14,7 +14,6 @@ namespace Game.Buildings
         private int _maxUses = 30;
         private float _tickTimer;
 
-        // GDD: Enemies do not target traps and walk directly across them
         public override float PathBreakCost => 0f;
         public override bool CanBeTargetedByEnemies => false;
 

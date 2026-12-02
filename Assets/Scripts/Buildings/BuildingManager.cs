@@ -95,20 +95,6 @@ namespace Game.Buildings
 
             Instance = this;
 
-            if (_gridMap == null) Debug.LogError($"[{nameof(BuildingManager)}] '_gridMap' is not assigned in Inspector!", this);
-            if (_ghostView == null) Debug.LogError($"[{nameof(BuildingManager)}] '_ghostView' is not assigned in Inspector!", this);
-            if (_wallet == null)
-            {
-                _wallet = PlayerWallet.Instance;
-                if (_wallet == null) Debug.LogError($"[{nameof(BuildingManager)}] '_wallet' is not assigned and PlayerWallet.Instance is null!", this);
-            }
-            if (_contextMenuUI == null) Debug.LogWarning($"[{nameof(BuildingManager)}] '_contextMenuUI' is not assigned in Inspector!", this);
-            if (_mainCamera == null)
-            {
-                _mainCamera = Camera.main;
-                if (_mainCamera == null) Debug.LogError($"[{nameof(BuildingManager)}] '_mainCamera' is not assigned and Camera.main is null!", this);
-            }
-
             Inventory.InitializeStartingSlots();
         }
 
@@ -321,7 +307,6 @@ namespace Game.Buildings
 
             if (refund > 0)
             {
-                // Intentionally does NOT grant castle XP (GIG-82, GIG-17)
                 Wallet?.AddCoins(refund);
             }
 

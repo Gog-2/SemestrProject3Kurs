@@ -76,7 +76,6 @@ namespace Game.Buildings
 
                 if (mgr.IsFull)
                 {
-                    // GIG-95: Freeze crafting progress at 100% until a scroll slot frees up
                     _isFrozenAtCap = true;
                     _progress01 = 1f;
                     return;
@@ -92,7 +91,6 @@ namespace Game.Buildings
             }
         }
 
-        // GIG-95: Cap placed Mage Towers to MaxScrollSlots (5)
         public static bool CanPlaceMageTower(BuildingData data, Vector2Int _)
         {
             if (data == null || data.Category != BuildingCategory.Mages) return true;

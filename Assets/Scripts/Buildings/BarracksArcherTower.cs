@@ -43,7 +43,6 @@ namespace Game.Buildings
             UnitSpawnerBuilding adjacentCamp = FindBestAdjacentArcherCamp();
             if (adjacentCamp == null)
             {
-                // Requires adjacent Лагерь лучников to fire arrows (L4 thorns still work)
                 return;
             }
 

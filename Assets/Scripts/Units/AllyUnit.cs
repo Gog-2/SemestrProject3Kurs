@@ -42,13 +42,16 @@ namespace Game.Units
         private bool _isTemporarySummon;
         private float _lifetimeRemaining;
 
+        [SerializeField] private SpriteRenderer _renderer;
+
         private Vector3 _homePosition;
         private Building _spawnerBuilding;
-        private SpriteRenderer _renderer;
         private Tweener _flashTween;
         private Color _baseColor = Color.white;
         private Sprite _customSprite;
         private static Sprite s_skeletonSprite;
+
+        public SpriteRenderer SpriteRenderer => _renderer;
 
         private float _attackTimer;
         private float _patrolWaitTimer;
@@ -163,14 +166,6 @@ namespace Game.Units
 
         private void EnsureVisual()
         {
-            if (_renderer == null)
-            {
-                _renderer = GetComponent<SpriteRenderer>();
-                if (_renderer == null)
-                {
-                    _renderer = gameObject.AddComponent<SpriteRenderer>();
-                }
-            }
             if (_customSprite != null)
             {
                 _renderer.sprite = _customSprite;
@@ -364,7 +359,6 @@ namespace Game.Units
                 return;
             }
 
-            // Re-enter stealth if Hunter is idle out of combat
             if (_usesStealth && _stealthRemaining <= 0f)
             {
                 _stealthRemaining = _stealthDuration;
@@ -421,7 +415,6 @@ namespace Game.Units
             if (dist > effectiveRange * 0.92f)
             {
                 Vector3 nextPos = Vector3.MoveTowards(transform.position, target.transform.position, _moveSpeed * dt);
-                // Keep units anchored within patrol + engage tether unless temporary skeleton
                 if (_isTemporarySummon || Vector2.Distance(nextPos, _homePosition) <= Mathf.Max(_patrolRadius, _attackRange) + 2f)
                 {
                     transform.position = nextPos;
@@ -505,7 +498,6 @@ namespace Game.Units
                 return;
             }
 
-            // Melee (supports Shieldman pierce + Cyclops knockback)
             int hits = 0;
             var enemies = Enemy.ActiveEnemies;
             for (int i = enemies.Count - 1; i >= 0 && hits < _pierceCount; i--)
@@ -581,7 +573,6 @@ namespace Game.Units
 
         private void RefreshStealthVisual()
         {
-            if (_renderer == null) return;
             Color c = _baseColor;
             c.a = IsStealthed ? 0.42f : 1f;
             _renderer.color = c;
@@ -589,7 +580,6 @@ namespace Game.Units
 
         private void UpdateFlip(float dx)
         {
-            if (_renderer == null) return;
             if (dx > 0.05f) _renderer.flipX = false;
             else if (dx < -0.05f) _renderer.flipX = true;
         }
@@ -598,7 +588,7 @@ namespace Game.Units
 
         public static AllyUnit SpawnTemporarySkeleton(Vector3 worldPos, int damage = 20, int maxHp = 50, float lifetimeSeconds = 3f)
         {
-            AllyUnit unit = AllyUnitPool.GetOrCreate().Spawn(worldPos, "Skeleton_Summon");
+            AllyUnit unit = AllyUnitPool.Instance.Spawn(worldPos, "Skeleton_Summon");
             unit.Initialize(
                 spawner: null,
                 homePos: worldPos,

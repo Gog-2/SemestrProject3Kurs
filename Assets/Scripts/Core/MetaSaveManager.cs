@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace Game.Core
@@ -49,7 +49,15 @@ namespace Game.Core
 
         public static void ApplyAudioVolumes()
         {
-            AudioListener.volume = Mathf.Clamp01(Mathf.Max(MusicVolume, SfxVolume));
+            if (Game.Audio.AudioManager.Instance != null)
+            {
+                Game.Audio.AudioManager.Instance.ApplyVolumes(MusicVolume, SfxVolume);
+                AudioListener.volume = 1f;
+            }
+            else
+            {
+                AudioListener.volume = Mathf.Clamp01(Mathf.Max(MusicVolume, SfxVolume));
+            }
         }
 
         public static event Action DiamondsChanged;
@@ -78,7 +86,6 @@ namespace Game.Core
                 _data = new MetaProgressionData();
             }
 
-            // Ensure default unlocks
             _data.UnlockedKnightIds ??= new System.Collections.Generic.List<string>();
             _data.UnlockedArenaIds ??= new System.Collections.Generic.List<string>();
             _data.UnlockedWeaponIds ??= new System.Collections.Generic.List<string>();
@@ -110,6 +117,20 @@ namespace Game.Core
             Data.Diamonds += amount;
             Save();
             DiamondsChanged?.Invoke();
+        }
+
+        public static void CompleteTutorial()
+        {
+            if (Data.HasCompletedTutorial) return;
+            Data.HasCompletedTutorial = true;
+            Save();
+        }
+
+        public static void ResetTutorial()
+        {
+            if (!Data.HasCompletedTutorial) return;
+            Data.HasCompletedTutorial = false;
+            Save();
         }
 
         public static bool TrySpendDiamonds(int amount)

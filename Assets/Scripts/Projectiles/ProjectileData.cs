@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Alchemy.Inspector;
 
 namespace Game.Projectiles
@@ -28,7 +28,7 @@ namespace Game.Projectiles
 
         [Title("Combat Stats")]
         [SerializeField, Min(1)] private int _damage = 15;
-        [SerializeField, Min(0.1f)] private float _speed = 15f; // cells per sec (per GDD)
+        [SerializeField, Min(0.1f)] private float _speed = 15f;
         [Tooltip("Max targets to pierce through before despawning. 0 or less = infinite.")]
         [SerializeField] private int _pierceCount = 999;
         [SerializeField, Min(0f)] private float _knockbackCells = 1f;

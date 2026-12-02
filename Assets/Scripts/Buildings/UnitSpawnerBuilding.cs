@@ -89,7 +89,6 @@ namespace Game.Buildings
         protected override void OnLevelUp(int newLevel)
         {
             base.OnLevelUp(newLevel);
-            // GDD: Upgrading does NOT heal already-alive units; only spawns new slot count
             SpawnMissingUnitsToCount(CurrentUnitConfig.unitCount);
         }
 
@@ -119,7 +118,6 @@ namespace Game.Buildings
 
             if (!combatActive)
             {
-                // Keep units topped up in building phase cleanly? GDD: respawn during wave; pause auto-tops or respawns? Wait - respawn timer runs in combat, and between waves spawn missing cleanly on new wave start or fast refill!
                 return;
             }
 
@@ -173,7 +171,7 @@ namespace Game.Buildings
             Vector3 spawnPos = transform.position + offset;
 
             string unitName = $"{(Data != null ? Data.Id : "Unit")}_{index}";
-            AllyUnit unit = AllyUnitPool.GetOrCreate().Spawn(spawnPos, unitName);
+            AllyUnit unit = AllyUnitPool.Instance.Spawn(spawnPos, unitName);
             unit.Died += OnSpawnedUnitDied;
             unit.Initialize(
                 this,

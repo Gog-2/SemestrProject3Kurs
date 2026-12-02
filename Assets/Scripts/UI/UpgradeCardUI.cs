@@ -29,12 +29,6 @@ namespace Game.UI
 
         private void Awake()
         {
-            Debug.Assert(_selectButton != null, "[UpgradeCardUI] _selectButton is not assigned!", this);
-            Debug.Assert(_titleText != null, "[UpgradeCardUI] _titleText is not assigned!", this);
-            Debug.Assert(_descriptionText != null, "[UpgradeCardUI] _descriptionText is not assigned!", this);
-            Debug.Assert(_rarityText != null, "[UpgradeCardUI] _rarityText is not assigned!", this);
-            Debug.Assert(_rarityBackground != null, "[UpgradeCardUI] _rarityBackground is not assigned!", this);
-
             _selectButton.onClick.AddListener(OnButtonClicked);
         }
 

@@ -24,5 +24,6 @@ namespace Game.Core
         public string SelectedArenaId = GameConstants.DefaultArenaId;
         public string SelectedWeaponId = GameConstants.DefaultWeaponId;
         public DifficultyMode SelectedDifficulty = DifficultyMode.Base;
+        public bool HasCompletedTutorial = false;
     }
 }

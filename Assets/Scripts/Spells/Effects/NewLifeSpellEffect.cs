@@ -18,7 +18,7 @@ namespace Game.Spells
             {
                 Enemy e = enemies[i];
                 if (e == null || e.IsDead || e.IsRetreating) continue;
-                if (e.Data != null && e.Data.IsBoss) continue; // Bosses immune to polymorph
+                if (e.Data != null && e.Data.IsBoss) continue;
                 if ((e.transform.position - targetPos).sqrMagnitude <= sqrRadius)
                 {
                     toPolymorph.Add(e);

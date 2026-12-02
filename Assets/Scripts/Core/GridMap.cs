@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using Alchemy.Inspector;
@@ -74,6 +74,63 @@ namespace Game.Core
             _tilemap.ClearAllTiles();
             var bounds = new BoundsInt(0, 0, 0, _width, _height, 1);
             _tilemap.SetTilesBlock(bounds, tileArray);
+            Changed?.Invoke();
+        }
+
+        public void GenerateFromArena(Game.Data.ArenaData arena, Vector2Int castleCell, float safeRadiusCells = 4f)
+        {
+            if (arena != null && arena.DefaultTerrain != null)
+            {
+                _defaultTerrain = arena.DefaultTerrain;
+            }
+
+            Generate();
+
+            if (arena == null || arena.HazardTerrain == null || arena.HazardPatchCount <= 0)
+            {
+                return;
+            }
+
+            int seed = !string.IsNullOrEmpty(arena.Id) ? arena.Id.GetHashCode() : 42;
+            var rng = new System.Random(seed);
+            float safeRadiusSq = safeRadiusCells * safeRadiusCells;
+            int radius = Mathf.Max(1, arena.HazardPatchRadius);
+
+            for (int p = 0; p < arena.HazardPatchCount; p++)
+            {
+                int cx = rng.Next(1, Mathf.Max(2, _width - 1));
+                int cy = rng.Next(1, Mathf.Max(2, _height - 1));
+
+                float dxCastle = cx - castleCell.x;
+                float dyCastle = cy - castleCell.y;
+                if (dxCastle * dxCastle + dyCastle * dyCastle < safeRadiusSq)
+                {
+                    continue;
+                }
+
+                for (int dy = -radius; dy <= radius; dy++)
+                {
+                    for (int dx = -radius; dx <= radius; dx++)
+                    {
+                        int tx = cx + dx;
+                        int ty = cy + dy;
+                        if (!InBounds(tx, ty)) continue;
+                        if (dx * dx + dy * dy > radius * radius + rng.Next(0, 2)) continue;
+
+                        float dcx = tx - castleCell.x;
+                        float dcy = ty - castleCell.y;
+                        if (dcx * dcx + dcy * dcy < safeRadiusSq) continue;
+
+                        int idx = ty * _width + tx;
+                        if (_occupants[idx] != null) continue;
+
+                        _terrain[idx] = arena.HazardTerrain;
+                        _tilemap.SetTile(new Vector3Int(tx, ty, 0), arena.HazardTerrain.Tile);
+                    }
+                }
+            }
+
+            Changed?.Invoke();
         }
 
         [Button]

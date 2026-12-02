@@ -15,7 +15,9 @@ namespace Game.UI.MainMenu
         [SerializeField] private TMP_Text _musicValueText;
         [SerializeField] private TMP_Text _sfxValueText;
 
-        [Title("Navigation")]
+        [Title("Navigation & Tutorial")]
+        [SerializeField] private Button _resetTutorialButton;
+        [SerializeField] private TMP_Text _resetTutorialButtonText;
         [SerializeField] private Button _backButton;
         [SerializeField] private MainMenuManager _mainMenuManager;
 
@@ -25,6 +27,12 @@ namespace Game.UI.MainMenu
         {
             BindAudioControls(_musicSlider, _sfxSlider, _musicValueText, _sfxValueText, ref _isBound);
 
+            if (_resetTutorialButton != null)
+            {
+                _resetTutorialButton.onClick.RemoveListener(OnResetTutorialClicked);
+                _resetTutorialButton.onClick.AddListener(OnResetTutorialClicked);
+            }
+
             if (_backButton != null)
             {
                 _backButton.onClick.RemoveListener(OnBackClicked);
@@ -32,19 +40,40 @@ namespace Game.UI.MainMenu
             }
         }
 
+        public void ConfigureResetTutorialButton(Button resetBtn, TMP_Text resetLabel)
+        {
+            _resetTutorialButton = resetBtn;
+            _resetTutorialButtonText = resetLabel;
+        }
+
         private void OnEnable()
         {
             SyncAudioControls(_musicSlider, _sfxSlider, _musicValueText, _sfxValueText);
             MetaSaveManager.ApplyAudioVolumes();
+            RefreshResetTutorialButton();
+        }
+
+        private void OnResetTutorialClicked()
+        {
+            MetaSaveManager.ResetTutorial();
+            RefreshResetTutorialButton();
+        }
+
+        private void RefreshResetTutorialButton()
+        {
+            if (_resetTutorialButton == null) return;
+
+            bool completed = MetaSaveManager.Data.HasCompletedTutorial;
+            _resetTutorialButton.interactable = completed;
+            if (_resetTutorialButtonText != null)
+            {
+                _resetTutorialButtonText.text = completed ? "Сбросить обучение" : "Обучение активно";
+            }
         }
 
         private void OnBackClicked()
         {
-            if (_mainMenuManager == null)
-            {
-                _mainMenuManager = FindAnyObjectByType<MainMenuManager>();
-            }
-            _mainMenuManager?.OpenTitle();
+            _mainMenuManager.OpenTitle();
         }
 
         public void ConfigureReferences(Slider musicSlider, Slider sfxSlider, TMP_Text musicText, TMP_Text sfxText, Button backButton, MainMenuManager manager)

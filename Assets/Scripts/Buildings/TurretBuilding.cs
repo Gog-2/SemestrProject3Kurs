@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Alchemy.Inspector;
 using Game.Enemies;
 using Game.Projectiles;
@@ -32,7 +32,6 @@ namespace Game.Buildings
         {
             if (IsDead) return;
 
-            // Only attack during active playing state
             if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Playing)
             {
                 return;
@@ -41,7 +40,6 @@ namespace Game.Buildings
             float dt = Time.deltaTime;
             _attackTimer -= dt;
 
-            // Target evaluation
             if (_currentTarget == null || !_currentTarget.gameObject.activeInHierarchy || _currentTarget.IsDead || !IsTargetInRange(_currentTarget))
             {
                 _currentTarget = FindNearestEnemy();
@@ -54,8 +52,6 @@ namespace Game.Buildings
 
                 Vector2 dir = sqrDist > 0.0001f ? (Vector2)(targetDelta / Mathf.Sqrt(sqrDist)) : Vector2.up;
 
-                // Turret sprite and fire point face UP (+Y) by default.
-                // Subtract 90 degrees to align +Y with target direction.
                 float targetAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
                 Quaternion targetRot = Quaternion.Euler(0, 0, targetAngle);
 
@@ -64,7 +60,6 @@ namespace Game.Buildings
 
                 float angleDiff = Quaternion.Angle(rotTarget.rotation, targetRot);
 
-                // Fire when aligned within threshold and timer is ready
                 float threshold = Mathf.Max(5f, _firingAngleThreshold);
                 if (angleDiff <= threshold && _attackTimer <= 0f)
                 {
@@ -77,18 +72,6 @@ namespace Game.Buildings
 
         private void Fire(Vector2 direction)
         {
-            if (ProjectilePool.Instance == null)
-            {
-                Debug.LogWarning("[TurretBuilding] ProjectilePool instance not found.", this);
-                return;
-            }
-
-            if (_projectileData == null)
-            {
-                Debug.LogWarning("[TurretBuilding] _projectileData is not assigned.", this);
-                return;
-            }
-
             int damage = GetCalculatedDamage();
             ProjectilePool.Instance.Spawn(FireOrigin, direction, _projectileData, damage);
 
@@ -132,7 +115,6 @@ namespace Game.Buildings
             float bestDistance = range * range;
             Enemy bestEnemy = null;
 
-            // Find enemies in scene via active registry (no FindObjectsByType)
             var enemies = Enemy.ActiveEnemies;
             for (int i = 0; i < enemies.Count; i++)
             {

@@ -30,24 +30,9 @@ namespace Game.UI
 
         private void Awake()
         {
-            if (_view == null) _view = GetComponent<WaveTimerView>();
-            if (_timerText == null && _view != null && _view.TimerText != null)
-            {
-                _timerText = _view.TimerText as TextMeshProUGUI;
-            }
-            if (_startWaveButton == null && _view != null)
-            {
-                _startWaveButton = _view.StartWaveButton;
-            }
-
-            Debug.Assert(_timerText != null || _view != null, "[WaveTimerUI] _timerText is not assigned!", this);
-
-            if (_startWaveButton != null)
-            {
-                _startWaveButton.onClick.RemoveListener(OnStartWaveButtonClicked);
-                _startWaveButton.onClick.AddListener(OnStartWaveButtonClicked);
-                _startWaveButton.gameObject.SetActive(false);
-            }
+            _startWaveButton.onClick.RemoveListener(OnStartWaveButtonClicked);
+            _startWaveButton.onClick.AddListener(OnStartWaveButtonClicked);
+            _startWaveButton.gameObject.SetActive(false);
         }
 
         private void OnEnable()
@@ -66,13 +51,6 @@ namespace Game.UI
 
         private void Start()
         {
-            if (_waveController == null)
-            {
-                Debug.LogError($"[{nameof(WaveTimerUI)}] '_waveController' is not assigned in Inspector or bound via SceneBootstrapper!", this);
-                enabled = false;
-                return;
-            }
-
             BindWaveController(_waveController);
         }
 

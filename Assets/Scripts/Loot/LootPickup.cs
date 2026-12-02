@@ -30,7 +30,6 @@ namespace Game.Loot
                 gameObject.layer = lootLayer;
             }
 
-            Debug.Assert(_spriteRenderer != null, "[LootPickup] _spriteRenderer is not assigned!", this);
             _spriteRenderer.sortingLayerName = "Loot";
             _spriteRenderer.sortingOrder = 8;
         }

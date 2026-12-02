@@ -25,25 +25,22 @@ namespace Game.UI.MainMenu
         [SerializeField] private Button _actionButton;
         [SerializeField] private TMP_Text _actionButtonText;
 
+        [Title("Knight Cards Strip")]
+        [SerializeField] private Transform _cardsContainer;
+        [SerializeField] private SelectionCardView _cardPrefab;
+
+        private readonly List<SelectionCardView> _cards = new();
         private int _currentIndex = 0;
 
         public KnightData SelectedKnight => _allKnights.Count > 0 ? _allKnights[_currentIndex] : null;
 
         private void Awake()
         {
-            Debug.Assert(_prevButton != null, "[KnightSelectionUI] _prevButton is not assigned!", this);
-            Debug.Assert(_nextButton != null, "[KnightSelectionUI] _nextButton is not assigned!", this);
-            Debug.Assert(_actionButton != null, "[KnightSelectionUI] _actionButton is not assigned!", this);
-            Debug.Assert(_nameText != null, "[KnightSelectionUI] _nameText is not assigned!", this);
-            Debug.Assert(_titleText != null, "[KnightSelectionUI] _titleText is not assigned!", this);
-            Debug.Assert(_quoteText != null, "[KnightSelectionUI] _quoteText is not assigned!", this);
-            Debug.Assert(_statsText != null, "[KnightSelectionUI] _statsText is not assigned!", this);
-            Debug.Assert(_skillsText != null, "[KnightSelectionUI] _skillsText is not assigned!", this);
-            Debug.Assert(_actionButtonText != null, "[KnightSelectionUI] _actionButtonText is not assigned!", this);
-
             _prevButton.onClick.AddListener(OnPrevClicked);
             _nextButton.onClick.AddListener(OnNextClicked);
             _actionButton.onClick.AddListener(OnActionClicked);
+
+            SelectionCardStripHelper.BuildCards(_cardsContainer, _cardPrefab, _allKnights.Count, _cards, OnCardClicked);
         }
 
         private void OnEnable()
@@ -112,6 +109,45 @@ namespace Game.UI.MainMenu
             if (RunConfig.Instance != null && isUnlocked)
             {
                 RunConfig.Instance.SelectedKnight = knight;
+            }
+
+            RefreshCards();
+        }
+
+        private void RefreshCards()
+        {
+            string savedId = MetaSaveManager.Data?.SelectedKnightId;
+            for (int i = 0; i < _cards.Count && i < _allKnights.Count; i++)
+            {
+                KnightData k = _allKnights[i];
+                if (k == null) continue;
+
+                bool unlocked = MetaSaveManager.IsKnightUnlocked(k.Id);
+                _cards[i].Render(
+                    k.Portrait,
+                    k.KnightName,
+                    $"Замок: {k.CastleMaxHP} HP",
+                    unlocked,
+                    unlocked && savedId == k.Id,
+                    i == _currentIndex,
+                    k.DiamondCost,
+                    "ВЫБРАН",
+                    "ДОСТУПЕН");
+            }
+        }
+
+        private void OnCardClicked(int index)
+        {
+            if (index < 0 || index >= _allKnights.Count) return;
+            _currentIndex = index;
+            KnightData knight = _allKnights[index];
+            if (knight != null && MetaSaveManager.IsKnightUnlocked(knight.Id))
+            {
+                SelectKnight(knight);
+            }
+            else
+            {
+                RefreshDisplay();
             }
         }
 

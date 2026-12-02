@@ -94,9 +94,6 @@ namespace Game.Upgrades
         }
     }
 
-    /// <summary>
-    /// Maps each UpgradeEffectType to its IUpgradeEffect command without a monolithic switch.
-    /// </summary>
     public sealed class UpgradeEffectRegistry
     {
         private readonly Dictionary<UpgradeEffectType, IUpgradeEffect> _effects = new();
