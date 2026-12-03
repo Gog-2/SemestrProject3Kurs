@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4312904273183180358
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5537562250625921108}
+  - component: {fileID: 8755665282117143919}
+  m_Layer: 0
+  m_Name: Weapon_OrthancTower
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5537562250625921108
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4312904273183180358}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8755665282117143919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4312904273183180358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5fce8f9b888623478050104e0d6807f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Weapons.OrthancTower
+  _castle: {fileID: 0}
+  _turretVisual: {fileID: 0}
+  _currentLevel: 1
+  _cooldownTimer: 0
+  _levels:
+  - dps: 9
+    radius: 1.8
+    duration: 4.5
+    cooldown: 8
+    pullSpeed: 1.8
+  - dps: 13
+    radius: 2
+    duration: 5.5
+    cooldown: 7
+    pullSpeed: 2
+  - dps: 18
+    radius: 2.3
+    duration: 6.5
+    cooldown: 6
+    pullSpeed: 2.3
+  - dps: 25
+    radius: 2.6
+    duration: 8
+    cooldown: 5
+    pullSpeed: 2.6

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246a4c88f25ed2543904e0a7964910d6, type: 3}
+  m_Name: AudioCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Audio.AudioCatalog
+  _mainMenuMusic: {fileID: 8300000, guid: 00bec728d41007349a71390942ecdd3e, type: 3}
+  _defaultBattleMusic: {fileID: 8300000, guid: 6ec3b2fd524ea264ba144443af5d045b, type: 3}
+  _uiClick: {fileID: 8300000, guid: 956fe48b3395b1b47b51034f39cf7717, type: 3}
+  _uiUpgrade: {fileID: 8300000, guid: 5be42f7035ba69846a2a3b572dfd3ee4, type: 3}
+  _uiError: {fileID: 8300000, guid: 891de2efe8b6d82458f3c75e9324d203, type: 3}
+  _victory: {fileID: 8300000, guid: 4578bbcd90ac4f343bb3cee919cd6ab0, type: 3}
+  _defeat: {fileID: 8300000, guid: b430963b869411f4aa2645108d2b1524, type: 3}
+  _buildingPlace: {fileID: 8300000, guid: c0d40a44d70843e4c82efe58dba0c8e1, type: 3}
+  _waveStart: {fileID: 8300000, guid: f1b49538ec1c3444e83fbff081977ddd, type: 3}
+  _weaponFire: {fileID: 8300000, guid: 9bc5b62b366f1a340b4e015c2cd7aefb, type: 3}
+  _spellCast: {fileID: 8300000, guid: 1e826ba6090c57c4990c1e31f239b7bd, type: 3}
+  _coinPickup: {fileID: 8300000, guid: b259c465de06eac4f9bd69a7bec85a04, type: 3}
+  _minRepeatInterval: 0.06

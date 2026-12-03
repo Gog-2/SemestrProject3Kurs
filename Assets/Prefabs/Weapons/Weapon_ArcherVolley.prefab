@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5076479912627529247
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7386373589676226927}
+  - component: {fileID: 8856854003872066966}
+  m_Layer: 0
+  m_Name: Weapon_ArcherVolley
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7386373589676226927
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5076479912627529247}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8856854003872066966
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5076479912627529247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be7f5bd8679dfae42953623585fa1bb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Weapons.ArcherVolley
+  _castle: {fileID: 0}
+  _turretVisual: {fileID: 0}
+  _currentLevel: 1
+  _cooldownTimer: 0
+  _levels:
+  - arrowCount: 8
+    damagePerArrow: 14
+    splashRadius: 1.6
+    maxRange: 15
+    flightTimePerCell: 0.12
+    cooldown: 6
+  - arrowCount: 11
+    damagePerArrow: 18
+    splashRadius: 1.8
+    maxRange: 17
+    flightTimePerCell: 0.1
+    cooldown: 5
+  - arrowCount: 14
+    damagePerArrow: 22
+    splashRadius: 2
+    maxRange: 19
+    flightTimePerCell: 0.09
+    cooldown: 4.2
+  - arrowCount: 18
+    damagePerArrow: 28
+    splashRadius: 2.4
+    maxRange: 22
+    flightTimePerCell: 0.08
+    cooldown: 3.5
